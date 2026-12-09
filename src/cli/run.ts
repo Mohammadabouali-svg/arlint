@@ -5,7 +5,7 @@ import { discoverFiles } from './files.ts';
 import { helpText } from './help.ts';
 import { CliError, ExitCode, errorMessage, processIO, type CliIO } from './io.ts';
 import { lintFile } from './lint-files.ts';
-import { prettyReport } from './reporters/pretty.ts';
+import { REPORTERS, type Reporter } from './reporters/index.ts';
 import { createStyle, supportsColor } from './style.ts';
 import { plural, summarize } from './summary.ts';
 
@@ -13,6 +13,7 @@ interface Options {
     readonly help: boolean;
     readonly version: boolean;
     readonly fix: boolean;
+    readonly reporter: Reporter;
     readonly patterns: readonly string[];
 }
 
@@ -26,15 +27,25 @@ function parseOptions(argv: readonly string[]): Options {
                 help: { type: 'boolean', short: 'h' },
                 version: { type: 'boolean', short: 'v' },
                 fix: { type: 'boolean' },
+                format: { type: 'string', short: 'f', default: 'pretty' },
             },
         });
+        const reporter = Object.hasOwn(REPORTERS, values.format)
+            ? REPORTERS[values.format]
+            : undefined;
+        if (!reporter) {
+            const names = Object.keys(REPORTERS).join(', ');
+            throw new CliError(`Unknown format "${values.format}" (use ${names}).`);
+        }
         return {
             help: values.help ?? false,
             version: values.version ?? false,
             fix: values.fix ?? false,
+            reporter,
             patterns: positionals,
         };
     } catch (error) {
+        if (error instanceof CliError) throw error;
         throw new CliError(errorMessage(error));
     }
 }
@@ -57,17 +68,23 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
         }
 
         const files = discoverFiles(options.patterns, io.cwd);
+        const context = {
+            style: createStyle(supportsColor(io.stdout, io.env)),
+            fixing: options.fix,
+        };
         if (files.length === 0) {
             io.stderr.write(
                 `${errStyle.yellow('warning')} No Arabic locale files or Markdown found. Pass files or globs to check others.\n`
             );
+            // Machine-readable formats still get an empty report to parse.
+            if (options.reporter !== REPORTERS['pretty']) {
+                io.stdout.write(options.reporter([], context));
+            }
             return ExitCode.Ok;
         }
 
         const results = files.map((file) => lintFile(file, allRules, options.fix));
-        io.stdout.write(
-            prettyReport(results, createStyle(supportsColor(io.stdout, io.env)), options.fix)
-        );
+        io.stdout.write(options.reporter(results, context));
         if (options.fix) {
             const fixed = results.reduce((sum, result) => sum + (result.fixed ?? 0), 0);
             const changed = results.filter((result) => (result.fixed ?? 0) > 0).length;

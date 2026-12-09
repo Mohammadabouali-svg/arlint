@@ -13,6 +13,7 @@ npx arlint                          # Arabic locale files and Markdown in this f
 npx arlint locales/ar docs          # specific folders
 npx arlint "src/**/*.json" ar.json  # globs and files are always checked
 npx arlint --fix                    # apply the safe fixes and write the files
+npx arlint --format json           # machine-readable report on stdout
 ```
 
 arlint reads JSON (`.json`) and Markdown (`.md`, `.markdown`). In folders it looks for Arabic content only: locale files such as `ar.json`, `ar-SA.json` or `messages.ar.json`, everything inside locale folders such as `locales/ar/`, and Arabic variants such as `README.ar.md`. `node_modules` and hidden folders are skipped. Files and globs you name are always checked; quote globs so the shell doesn't expand them.

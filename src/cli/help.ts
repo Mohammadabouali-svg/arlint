@@ -20,9 +20,10 @@ folders such as locales/ar/, and Arabic variants such as README.ar.md. node_modu
 hidden folders are skipped. Quote globs so the shell doesn't expand them: "src/**/*.json".
 
 Options:
-  --fix          apply the safe fixes and write the files
-  -h, --help     show this help
-  -v, --version  print the version
+  --fix                apply the safe fixes and write the files
+  -f, --format <name>  report format: pretty (default) or json
+  -h, --help           show this help
+  -v, --version        print the version
 
 Rules:
 ${rules}
