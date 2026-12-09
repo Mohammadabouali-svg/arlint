@@ -13,6 +13,7 @@ export {
     latinPunctuationInArabic,
     lookalikeLetters,
     mixedDigits,
+    presentationForms,
     punctuationSpacing,
 } from './rules/index.ts';
 export type {

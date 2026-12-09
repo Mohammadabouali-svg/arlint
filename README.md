@@ -8,14 +8,15 @@ arlint catches the small, repeated mistakes in Arabic UI text and docs, whether 
 
 ## Rules
 
-| Rule                    | Severity | Fixable | What it catches                                                                             |
-| ----------------------- | -------- | ------- | ------------------------------------------------------------------------------------------- |
-| `chars/lookalikes`      | error    | yes     | Persian and Urdu look-alike letters: `ک` for `ك`, `ی` for `ي`, `ہ` `ھ` for `ه`, `ۃ` for `ة` |
-| `digits/mixed`          | warning  | yes     | Western (`0-9`) and Arabic-Indic (`٠-٩`) or Persian (`۰-۹`) digits mixed in one string      |
-| `punct/latin-in-arabic` | error    | yes     | Latin `,` `;` `?` next to Arabic words; the fix uses `،` `؛` `؟` instead                    |
-| `punct/spacing`         | warning  | yes     | A space before `،` `؛` `؟` `!` `:` `.`, or no space between them and the next Arabic word   |
+| Rule                       | Severity | Fixable | What it catches                                                                                                                           |
+| -------------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `chars/lookalikes`         | error    | yes     | Persian and Urdu look-alike letters: `ک` for `ك`, `ی` for `ي`, `ہ` `ھ` for `ه`, `ۃ` for `ة`                                               |
+| `chars/presentation-forms` | error    | yes     | Presentation forms (positional glyphs from U+FB50-U+FDFF and U+FE70-U+FEFC) left by reshaping tools; the fix restores the regular letters |
+| `digits/mixed`             | warning  | yes     | Western (`0-9`) and Arabic-Indic (`٠-٩`) or Persian (`۰-۹`) digits mixed in one string                                                    |
+| `punct/latin-in-arabic`    | error    | yes     | Latin `,` `;` `?` next to Arabic words; the fix uses `،` `؛` `؟` instead                                                                  |
+| `punct/spacing`            | warning  | yes     | A space before `،` `؛` `؟` `!` `:` `.`, or no space between them and the next Arabic word                                                 |
 
-Rules only look at text that contains Arabic script, and never touch number separators (`1,000`), URLs, email addresses, placeholders (`{name}`, `{{name}}`, `%s`, ICU argument syntax), HTML tags and entities, or code spans. `punct/latin-in-arabic` also leaves punctuation between two Latin words alone. `punct/spacing` leaves indentation, ellipses (`...`), decimals (`.5`), emoticons (`:)`) and abbreviations (`أ.د`) alone. `digits/mixed` converts numbers to the digit system most of the string uses (Persian digits become Arabic-Indic), reports a tie without a fix, and skips digits inside Latin words such as `MP3` or `v2.0`. `chars/lookalikes` only reports a Persian `ی` at the end of a word, since it could stand for `ي` or `ى`, and skips text that uses letters Arabic doesn't have (`پ` `چ` `ژ` `گ` and Urdu letters), because that text is Persian or Urdu.
+Rules only look at text that contains Arabic script, and never touch number separators (`1,000`), URLs, email addresses, placeholders (`{name}`, `{{name}}`, `%s`, ICU argument syntax), HTML tags and entities, or code spans. `punct/latin-in-arabic` also leaves punctuation between two Latin words alone. `punct/spacing` leaves indentation, ellipses (`...`), decimals (`.5`), emoticons (`:)`) and abbreviations (`أ.د`) alone. `digits/mixed` converts numbers to the digit system most of the string uses (Persian digits become Arabic-Indic), reports a tie without a fix, and skips digits inside Latin words such as `MP3` or `v2.0`. `chars/lookalikes` only reports a Persian `ی` at the end of a word, since it could stand for `ي` or `ى`, and skips text that uses letters Arabic doesn't have (`پ` `چ` `ژ` `گ` and Urdu letters), because that text is Persian or Urdu. `chars/presentation-forms` keeps ornate parentheses (`﴾ ﴿`), honorifics such as `ﷺ`, the basmala `﷽` and the rial sign `﷼`, which people use on purpose.
 
 ## License
 

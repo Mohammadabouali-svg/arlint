@@ -10,6 +10,7 @@ describe('punct/spacing', () => {
         expect(getRule('punct/spacing')).toBe(punctuationSpacing);
         expect(allRules.map((rule) => rule.id)).toEqual([
             'chars/lookalikes',
+            'chars/presentation-forms',
             'digits/mixed',
             'punct/latin-in-arabic',
             'punct/spacing',

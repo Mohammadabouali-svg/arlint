@@ -12,7 +12,7 @@ const config: ViteUserConfig = defineConfig({
             exclude: ['src/cli/main.ts'],
             reporter: ['text', 'lcov'],
             // A ratchet: raise it as coverage grows, never lower it.
-            thresholds: { statements: 98, branches: 96, functions: 99, lines: 99 },
+            thresholds: { statements: 99, branches: 98, functions: 99, lines: 99 },
         },
     },
 });
