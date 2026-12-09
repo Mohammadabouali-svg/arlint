@@ -27,6 +27,9 @@
         "lint:fix": "oxlint --type-aware --fix",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage",
         "prepublishOnly": "pnpm build"
     },
     "keywords": [
@@ -61,10 +64,12 @@
     "packageManager": "pnpm@12.14.0",
     "devDependencies": {
         "@types/node": "^22.20.7",
+        "@vitest/coverage-v8": "^5.1.2",
         "oxlint": "^1.97.0",
         "oxlint-tsgolint": "^7.0.2009",
         "prettier": "^3.10.2",
         "tsdown": "^0.23.9",
-        "typescript": "^7.0.2"
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
     }
 }
