@@ -8,7 +8,11 @@ const fix = (text: string) => fixText(text, { rules }).output;
 describe('punct/spacing', () => {
     it('is registered', () => {
         expect(getRule('punct/spacing')).toBe(punctuationSpacing);
-        expect(allRules.map((rule) => rule.id)).toEqual(['punct/latin-in-arabic', 'punct/spacing']);
+        expect(allRules.map((rule) => rule.id)).toEqual([
+            'digits/mixed',
+            'punct/latin-in-arabic',
+            'punct/spacing',
+        ]);
     });
 
     it('passes well-spaced Arabic text', () => {
