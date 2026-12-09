@@ -11,6 +11,7 @@ describe('punct/spacing', () => {
         expect(allRules.map((rule) => rule.id)).toEqual([
             'chars/lookalikes',
             'chars/presentation-forms',
+            'chars/stray-tatweel',
             'digits/mixed',
             'punct/latin-in-arabic',
             'punct/spacing',
