@@ -9,6 +9,9 @@ const PATTERNS: readonly RegExp[] = [
     // HTML tags and character references.
     /<\/?[A-Za-z][^<>]*>/g,
     /&(?:[A-Za-z][A-Za-z\d]*|#\d+|#[xX][\da-fA-F]+);/g,
+    // HTML comments and Markdown link destinations, as in [text](./path?x=1 "title").
+    /<!--[\s\S]*?-->/g,
+    /\]\([^()\s]*(?:\s+"[^"]*")?\)/g,
     // Email addresses.
     /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
 ];
@@ -19,9 +22,10 @@ const URL_TRAILING_PUNCTUATION = /[.,;:!?)\]'"،؛؟]+$/;
 
 /**
  * Marks the characters of `text` that belong to code or syntax: code spans, URLs, email
- * addresses, HTML tags and entities, and placeholders (`{name}`, `{{name}}`, `%s`). Inside
- * single braces, only the ICU argument syntax is marked; the message text of a nested ICU
- * branch, such as `{count, plural, one {ملف واحد}}`, stays prose.
+ * addresses, HTML tags, entities and comments, Markdown link destinations, and placeholders
+ * (`{name}`, `{{name}}`, `%s`). Inside single braces, only the ICU argument syntax is marked;
+ * the message text of a nested ICU branch, such as `{count, plural, one {ملف واحد}}`, stays
+ * prose.
  */
 export function protectedMask(text: string): boolean[] {
     const mask = Array.from<boolean>({ length: text.length }).fill(false);

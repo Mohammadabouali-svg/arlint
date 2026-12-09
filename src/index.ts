@@ -8,6 +8,7 @@ export { createLocator } from './core/position.ts';
 export type { Position } from './core/position.ts';
 export { protectedMask } from './core/protected.ts';
 export { JsonSyntaxError, encodeJsonString, jsonSegments } from './formats/json.ts';
+export { markdownSegments } from './formats/markdown.ts';
 export {
     allRules,
     getRule,
