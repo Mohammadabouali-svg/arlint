@@ -30,7 +30,8 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
-        "prepublishOnly": "pnpm build"
+        "prepublishOnly": "pnpm build",
+        "prepare": "husky"
     },
     "keywords": [
         "arabic",
@@ -63,8 +64,11 @@
     },
     "packageManager": "pnpm@12.14.0",
     "devDependencies": {
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
         "@types/node": "^22.20.7",
         "@vitest/coverage-v8": "^5.1.2",
+        "husky": "^9.1.7",
         "oxlint": "^1.97.0",
         "oxlint-tsgolint": "^7.0.2009",
         "prettier": "^3.10.2",
