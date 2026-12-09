@@ -7,6 +7,7 @@ export type { FixResult } from './core/fix.ts';
 export { createLocator } from './core/position.ts';
 export type { Position } from './core/position.ts';
 export { protectedMask } from './core/protected.ts';
+export { JsonSyntaxError, encodeJsonString, jsonSegments } from './formats/json.ts';
 export {
     allRules,
     getRule,
