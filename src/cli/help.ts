@@ -21,7 +21,7 @@ hidden folders are skipped. Quote globs so the shell doesn't expand them: "src/*
 
 Options:
   --fix                apply the safe fixes and write the files
-  -f, --format <name>  report format: pretty (default) or json
+  -f, --format <name>  report format: pretty (default), json or sarif
   -h, --help           show this help
   -v, --version        print the version
 

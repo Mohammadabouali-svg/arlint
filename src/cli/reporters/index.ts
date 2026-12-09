@@ -2,6 +2,7 @@ import type { FileResult } from '../lint-files.ts';
 import type { Style } from '../style.ts';
 import { jsonReport } from './json.ts';
 import { prettyReport } from './pretty.ts';
+import { sarifReport } from './sarif.ts';
 
 export interface ReportContext {
     readonly style: Style;
@@ -15,4 +16,5 @@ export type Reporter = (results: readonly FileResult[], context: ReportContext) 
 export const REPORTERS: Readonly<Record<string, Reporter>> = {
     pretty: (results, { style, fixing }) => prettyReport(results, style, fixing),
     json: (results) => jsonReport(results),
+    sarif: (results) => sarifReport(results),
 };

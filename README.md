@@ -14,6 +14,7 @@ npx arlint locales/ar docs          # specific folders
 npx arlint "src/**/*.json" ar.json  # globs and files are always checked
 npx arlint --fix                    # apply the safe fixes and write the files
 npx arlint --format json           # machine-readable report on stdout
+npx arlint --format sarif          # SARIF 2.1.0 for GitHub code scanning
 ```
 
 arlint reads JSON (`.json`) and Markdown (`.md`, `.markdown`). In folders it looks for Arabic content only: locale files such as `ar.json`, `ar-SA.json` or `messages.ar.json`, everything inside locale folders such as `locales/ar/`, and Arabic variants such as `README.ar.md`. `node_modules` and hidden folders are skipped. Files and globs you name are always checked; quote globs so the shell doesn't expand them.
@@ -25,6 +26,16 @@ locales/ar/common.json
   2:18  error    Use the Arabic comma "،" instead of ",". (title)  punct/latin-in-arabic
 
 ✖ 1 problem (1 error, 0 warnings)
+```
+
+To show problems in pull requests with GitHub code scanning, upload the SARIF report:
+
+```yaml
+- run: npx arlint --format sarif > arlint.sarif
+  continue-on-error: true
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: arlint.sarif
 ```
 
 | Exit code | Meaning                                                            |
