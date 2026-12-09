@@ -1,0 +1,31 @@
+import type { FileResult } from './lint-files.ts';
+
+export interface Summary {
+    readonly files: number;
+    readonly errors: number;
+    readonly warnings: number;
+    readonly fixableErrors: number;
+    readonly fixableWarnings: number;
+}
+
+/** Counts problems across files. A file that couldn't be parsed counts as one error. */
+export function summarize(results: readonly FileResult[]): Summary {
+    let errors = 0;
+    let warnings = 0;
+    let fixableErrors = 0;
+    let fixableWarnings = 0;
+    for (const result of results) {
+        if (result.error) errors++;
+        for (const finding of result.findings) {
+            const fixable = finding.fix !== undefined;
+            if (finding.severity === 'error') {
+                errors++;
+                if (fixable) fixableErrors++;
+            } else {
+                warnings++;
+                if (fixable) fixableWarnings++;
+            }
+        }
+    }
+    return { files: results.length, errors, warnings, fixableErrors, fixableWarnings };
+}

@@ -6,6 +6,31 @@ arlint catches the small, repeated mistakes in Arabic UI text and docs, whether 
 
 > **Status:** early development. Not published yet.
 
+## Usage
+
+```sh
+npx arlint                          # Arabic locale files and Markdown in this folder
+npx arlint locales/ar docs          # specific folders
+npx arlint "src/**/*.json" ar.json  # globs and files are always checked
+```
+
+arlint reads JSON (`.json`) and Markdown (`.md`, `.markdown`). In folders it looks for Arabic content only: locale files such as `ar.json`, `ar-SA.json` or `messages.ar.json`, everything inside locale folders such as `locales/ar/`, and Arabic variants such as `README.ar.md`. `node_modules` and hidden folders are skipped. Files and globs you name are always checked; quote globs so the shell doesn't expand them.
+
+In JSON files only string values are checked, and problems show their key path. In Markdown, code blocks, inline code, front matter, HTML comments and link targets are skipped.
+
+```text
+locales/ar/common.json
+  2:18  error    Use the Arabic comma "،" instead of ",". (title)  punct/latin-in-arabic
+
+✖ 1 problem (1 error, 0 warnings)
+```
+
+| Exit code | Meaning                                                            |
+| --------- | ------------------------------------------------------------------ |
+| 0         | No errors (warnings are allowed)                                   |
+| 1         | At least one error, or a file that couldn't be parsed              |
+| 2         | arlint failed: bad arguments, a missing file, a glob with no match |
+
 ## Rules
 
 | Rule                       | Severity | Fixable | What it catches                                                                                                                           |

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
-import { VERSION } from '../version.ts';
+import { processIO } from './io.ts';
+import { run } from './run.ts';
 
-process.stdout.write(`arlint ${VERSION}\n`);
+process.exitCode = await run(process.argv.slice(2), processIO());
