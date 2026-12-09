@@ -6,6 +6,8 @@ export { applyEdits } from './core/fix.ts';
 export type { FixResult } from './core/fix.ts';
 export { createLocator } from './core/position.ts';
 export type { Position } from './core/position.ts';
+export { protectedMask } from './core/protected.ts';
+export { allRules, getRule, latinPunctuationInArabic } from './rules/index.ts';
 export type {
     Finding,
     Rule,
