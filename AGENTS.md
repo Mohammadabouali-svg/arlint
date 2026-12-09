@@ -51,6 +51,10 @@ Every change lands with its docs and tests in the same commit or branch: the rul
 - Don't start a commit body line with `word:`, because it parses as a git trailer.
 - **README links are absolute** (`https://github.com/Mohammadabouali-svg/arlint/blob/main/...`), because npm renders the README outside the repository.
 
+## Planning notes
+
+The maintainer keeps a local, gitignored roadmap in `.project-planning/HANDOFF.md`. When it exists, read it before starting work and update it after each step.
+
 ## Gotchas
 
 - `isolatedDeclarations` is on: exported values need explicit types.
