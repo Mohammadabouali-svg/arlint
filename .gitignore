@@ -27,5 +27,8 @@ ehthumbs.db
 tmp/
 temp/
 
-# Private planning notes
+# Private planning notes, handoffs and local agent settings
 .project-planning/
+HANDOFF*.md
+*.local.md
+.claude/settings.local.json
