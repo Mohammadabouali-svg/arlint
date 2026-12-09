@@ -27,7 +27,7 @@ const LETTER = /\p{L}/u;
 const MARK = /\p{M}/u;
 
 const hex = (ch: string): string =>
-    `U+${(ch.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`;
+    `U+${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
 
 /**
  * Persian and Urdu letters in Arabic text: `ک` for `ك`, `ی` for `ي`, `ہ` `ھ` for `ه`, `ۃ` for
