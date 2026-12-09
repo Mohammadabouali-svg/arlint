@@ -1,11 +1,12 @@
 import type { Style } from '../style.ts';
 import type { FileResult } from '../lint-files.ts';
-import { summarize } from '../summary.ts';
+import { plural, summarize } from '../summary.ts';
 
-const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
-
-/** A human-readable report: problems grouped by file, then a summary line. */
-export function prettyReport(results: readonly FileResult[], style: Style): string {
+/**
+ * A human-readable report: problems grouped by file, then a summary line. Without `fixing`, it
+ * also says how many problems `--fix` can fix.
+ */
+export function prettyReport(results: readonly FileResult[], style: Style, fixing = false): string {
     const lines: string[] = [];
 
     for (const result of results) {
@@ -43,5 +44,9 @@ export function prettyReport(results: readonly FileResult[], style: Style): stri
 
     const counts = `${plural(problems, 'problem')} (${plural(summary.errors, 'error')}, ${plural(summary.warnings, 'warning')})`;
     lines.push(style.bold((summary.errors > 0 ? style.red : style.yellow)(`✖ ${counts}`)));
+    const fixable = summary.fixableErrors + summary.fixableWarnings;
+    if (fixable > 0 && !fixing) {
+        lines.push(`  ${plural(fixable, 'problem')} can be fixed with --fix.`);
+    }
     return `${lines.join('\n')}\n`;
 }

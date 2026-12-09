@@ -100,6 +100,7 @@ describe('arlint report and exit codes', () => {
                 '  2:18  error    Use the Arabic comma "،" instead of ",". (title)  punct/latin-in-arabic',
                 '',
                 '✖ 1 problem (1 error, 0 warnings)',
+                '  1 problem can be fixed with --fix.',
                 '',
             ].join('\n')
         );

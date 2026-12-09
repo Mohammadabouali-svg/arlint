@@ -1,5 +1,10 @@
 import type { FileResult } from './lint-files.ts';
 
+/** `1 file`, `2 files`. */
+export function plural(count: number, word: string): string {
+    return `${count} ${word}${count === 1 ? '' : 's'}`;
+}
+
 export interface Summary {
     readonly files: number;
     readonly errors: number;

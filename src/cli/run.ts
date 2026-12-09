@@ -3,15 +3,16 @@ import { allRules } from '../rules/index.ts';
 import { VERSION } from '../version.ts';
 import { discoverFiles } from './files.ts';
 import { helpText } from './help.ts';
-import { CliError, ExitCode, processIO, type CliIO } from './io.ts';
+import { CliError, ExitCode, errorMessage, processIO, type CliIO } from './io.ts';
 import { lintFile } from './lint-files.ts';
 import { prettyReport } from './reporters/pretty.ts';
 import { createStyle, supportsColor } from './style.ts';
-import { summarize } from './summary.ts';
+import { plural, summarize } from './summary.ts';
 
 interface Options {
     readonly help: boolean;
     readonly version: boolean;
+    readonly fix: boolean;
     readonly patterns: readonly string[];
 }
 
@@ -24,15 +25,17 @@ function parseOptions(argv: readonly string[]): Options {
             options: {
                 help: { type: 'boolean', short: 'h' },
                 version: { type: 'boolean', short: 'v' },
+                fix: { type: 'boolean' },
             },
         });
         return {
             help: values.help ?? false,
             version: values.version ?? false,
+            fix: values.fix ?? false,
             patterns: positionals,
         };
     } catch (error) {
-        throw new CliError(error instanceof Error ? error.message : String(error));
+        throw new CliError(errorMessage(error));
     }
 }
 
@@ -61,8 +64,19 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
             return ExitCode.Ok;
         }
 
-        const results = files.map((file) => lintFile(file, allRules));
-        io.stdout.write(prettyReport(results, createStyle(supportsColor(io.stdout, io.env))));
+        const results = files.map((file) => lintFile(file, allRules, options.fix));
+        io.stdout.write(
+            prettyReport(results, createStyle(supportsColor(io.stdout, io.env)), options.fix)
+        );
+        if (options.fix) {
+            const fixed = results.reduce((sum, result) => sum + (result.fixed ?? 0), 0);
+            const changed = results.filter((result) => (result.fixed ?? 0) > 0).length;
+            io.stderr.write(
+                fixed === 0
+                    ? 'Nothing to fix.\n'
+                    : `Fixed ${plural(fixed, 'problem')} in ${plural(changed, 'file')}.\n`
+            );
+        }
         return summarize(results).errors > 0 ? ExitCode.Problems : ExitCode.Ok;
     } catch (error) {
         if (error instanceof CliError) {
@@ -71,7 +85,7 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
             );
             return ExitCode.Failure;
         }
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         io.stderr.write(
             `${errStyle.red('error')} ${message}\nPlease report this: https://github.com/Mohammadabouali-svg/arlint/issues\n`
         );

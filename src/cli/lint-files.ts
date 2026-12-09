@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { lint } from '../core/engine.ts';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fixText, lint } from '../core/engine.ts';
 import type { Finding, Rule, Segment } from '../core/types.ts';
 import { JsonSyntaxError, jsonSegments } from '../formats/json.ts';
 import { markdownSegments } from '../formats/markdown.ts';
 import type { DiscoveredFile, FileFormat } from './files.ts';
-import { CliError } from './io.ts';
+import { CliError, errorMessage } from './io.ts';
 
 /** A file that couldn't be read or parsed; it counts as an error. */
 export interface FileError {
@@ -18,6 +18,8 @@ export interface FileResult {
     readonly path: string;
     readonly findings: readonly Finding[];
     readonly error?: FileError;
+    /** With `--fix`: how many problems were fixed and written to the file. */
+    readonly fixed?: number;
 }
 
 /** How each format splits a file into segments. */
@@ -26,19 +28,29 @@ export const SEGMENTERS: Readonly<Record<FileFormat, (source: string) => Segment
     markdown: markdownSegments,
 };
 
-/** Reads and lints one file. Parse errors become a `FileError` instead of throwing. */
-export function lintFile(file: DiscoveredFile, rules: readonly Rule[]): FileResult {
+/**
+ * Reads and lints one file; with `fix`, applies the safe fixes and writes the file when it
+ * changed. Parse errors become a `FileError` instead of throwing.
+ */
+export function lintFile(file: DiscoveredFile, rules: readonly Rule[], fix = false): FileResult {
     let source: string;
     try {
         source = readFileSync(file.absolutePath, 'utf8');
     } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error);
+        const reason = errorMessage(error);
         throw new CliError(`Can't read "${file.path}": ${reason}`);
     }
+    const segments = SEGMENTERS[file.format];
     try {
+        const findings = lint(source, { rules, segments: segments(source) });
+        if (!fix || !findings.some((finding) => finding.fix)) return { path: file.path, findings };
+
+        const result = fixText(source, { rules, segments });
+        if (result.output !== source) writeFile(file, result.output);
         return {
             path: file.path,
-            findings: lint(source, { rules, segments: SEGMENTERS[file.format](source) }),
+            findings: result.findings,
+            fixed: findings.length - result.findings.length,
         };
     } catch (error) {
         if (error instanceof JsonSyntaxError) {
@@ -49,5 +61,14 @@ export function lintFile(file: DiscoveredFile, rules: readonly Rule[]): FileResu
             };
         }
         throw error;
+    }
+}
+
+function writeFile(file: DiscoveredFile, content: string): void {
+    try {
+        writeFileSync(file.absolutePath, content, 'utf8');
+    } catch (error) {
+        const reason = errorMessage(error);
+        throw new CliError(`Can't write "${file.path}": ${reason}`);
     }
 }
