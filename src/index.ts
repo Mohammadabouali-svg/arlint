@@ -15,6 +15,7 @@ export {
     mixedDigits,
     presentationForms,
     punctuationSpacing,
+    repeatedSpaces,
     strayTatweel,
 } from './rules/index.ts';
 export type {

@@ -1,6 +1,7 @@
 import type { Rule } from '../core/types.ts';
 import { lookalikeLetters } from './chars-lookalikes.ts';
 import { presentationForms } from './chars-presentation-forms.ts';
+import { repeatedSpaces } from './chars-repeated-spaces.ts';
 import { strayTatweel } from './chars-stray-tatweel.ts';
 import { mixedDigits } from './digits-mixed.ts';
 import { latinPunctuationInArabic } from './punct-latin-in-arabic.ts';
@@ -12,6 +13,7 @@ export {
     mixedDigits,
     presentationForms,
     punctuationSpacing,
+    repeatedSpaces,
     strayTatweel,
 };
 
@@ -19,6 +21,7 @@ export {
 export const allRules: readonly Rule[] = [
     lookalikeLetters,
     presentationForms,
+    repeatedSpaces,
     strayTatweel,
     mixedDigits,
     latinPunctuationInArabic,

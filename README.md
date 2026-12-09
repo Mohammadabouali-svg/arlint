@@ -12,6 +12,7 @@ arlint catches the small, repeated mistakes in Arabic UI text and docs, whether 
 | -------------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `chars/lookalikes`         | error    | yes     | Persian and Urdu look-alike letters: `ک` for `ك`, `ی` for `ي`, `ہ` `ھ` for `ه`, `ۃ` for `ة`                                               |
 | `chars/presentation-forms` | error    | yes     | Presentation forms (positional glyphs from U+FB50-U+FDFF and U+FE70-U+FEFC) left by reshaping tools; the fix restores the regular letters |
+| `chars/repeated-spaces`    | warning  | yes     | Two or more spaces between words; spaces at the start or end of a line are left alone                                                     |
 | `chars/stray-tatweel`      | warning  | yes     | Tatweel (`ـ`) that isn't stretching a letter: at the start of a word, after a space or digit, or after a letter that doesn't join forward |
 | `digits/mixed`             | warning  | yes     | Western (`0-9`) and Arabic-Indic (`٠-٩`) or Persian (`۰-۹`) digits mixed in one string                                                    |
 | `punct/latin-in-arabic`    | error    | yes     | Latin `,` `;` `?` next to Arabic words; the fix uses `،` `؛` `؟` instead                                                                  |
