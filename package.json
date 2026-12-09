@@ -3,11 +3,28 @@
     "version": "0.0.0-development",
     "description": "A linter for Arabic text in locale files and Markdown: punctuation, mixed digits, bidi isolation, look-alike letters, Arabic plural forms and placeholder drift, with safe autofixes.",
     "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "bin": {
+        "arlint": "dist/cli.js"
+    },
     "files": [
         "dist"
     ],
     "sideEffects": false,
-    "scripts": {},
+    "scripts": {
+        "build": "tsdown",
+        "dev": "node src/cli/main.ts",
+        "typecheck": "tsc --noEmit",
+        "prepublishOnly": "pnpm build"
+    },
     "keywords": [
         "arabic",
         "lint",
@@ -37,5 +54,10 @@
     "engines": {
         "node": ">=22.12.0"
     },
-    "packageManager": "pnpm@12.14.0"
+    "packageManager": "pnpm@12.14.0",
+    "devDependencies": {
+        "@types/node": "^22.20.7",
+        "tsdown": "^0.23.9",
+        "typescript": "^7.0.2"
+    }
 }
