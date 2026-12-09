@@ -29,6 +29,8 @@ describe('chars/presentation-forms', () => {
                 end: 9,
                 line: 1,
                 column: 5,
+                endLine: 1,
+                endColumn: 10,
                 message: `Arabic presentation forms in "${MARHABA_RESHAPED}" (usually left by reshaping): use the regular letters "مرحبا".`,
                 fix: { start: 4, end: 9, text: 'مرحبا' },
             },

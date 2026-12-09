@@ -64,6 +64,9 @@ export interface Finding {
     readonly end: number;
     readonly line: number;
     readonly column: number;
+    /** 1-based line and column just after the last character of the finding. */
+    readonly endLine: number;
+    readonly endColumn: number;
     /** The segment's path, such as the JSON key path `home.title`. */
     readonly path?: string;
     readonly fix?: TextEdit;

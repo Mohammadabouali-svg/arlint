@@ -32,6 +32,8 @@ describe('chars/lookalikes', () => {
                 end: 1,
                 line: 1,
                 column: 1,
+                endLine: 1,
+                endColumn: 2,
                 message: 'Persian kaf "\u06A9" (U+06A9): use the Arabic kaf "\u0643" (U+0643).',
                 fix: { start: 0, end: 1, text: '\u0643' },
             },

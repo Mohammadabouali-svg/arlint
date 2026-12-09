@@ -24,6 +24,8 @@ describe('chars/repeated-spaces', () => {
                 end: 8,
                 line: 1,
                 column: 6,
+                endLine: 1,
+                endColumn: 9,
                 message: 'Use a single space instead of 3 spaces.',
                 fix: { start: 5, end: 8, text: ' ' },
             },

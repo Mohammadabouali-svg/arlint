@@ -99,10 +99,25 @@ describe('lint', () => {
                 end: 4,
                 line: 1,
                 column: 4,
+                endLine: 1,
+                endColumn: 5,
                 fix: { start: 3, end: 4, text: '،' },
             },
             expect.objectContaining({ start: 7, line: 2, column: 3 }),
         ]);
+    });
+
+    it('reports where a finding ends, across lines', () => {
+        const spanning: Rule = {
+            ...firstCharRule,
+            check: ({ text }) => [{ start: 0, end: text.length, message: 'all' }],
+        };
+        expect(lint('أ\nبج', { rules: [spanning] })[0]).toMatchObject({
+            line: 1,
+            column: 1,
+            endLine: 2,
+            endColumn: 3,
+        });
     });
 
     it('never runs rules on text without Arabic script', () => {

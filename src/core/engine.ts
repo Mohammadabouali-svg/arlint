@@ -43,16 +43,20 @@ export function lint(source: string, options: LintOptions): Finding[] {
         for (const rule of options.rules) {
             for (const report of rule.check({ text })) {
                 const start = toSource(report.start);
+                const end = toSource(report.end);
                 const { line, column } = locate(start);
+                const { line: endLine, column: endColumn } = locate(end);
                 const { fix } = report;
                 const finding: Finding = {
                     ruleId: rule.id,
                     severity: rule.severity,
                     message: report.message,
                     start,
-                    end: toSource(report.end),
+                    end,
                     line,
                     column,
+                    endLine,
+                    endColumn,
                     ...(segment.path === undefined ? {} : { path: segment.path }),
                     ...(fix
                         ? {

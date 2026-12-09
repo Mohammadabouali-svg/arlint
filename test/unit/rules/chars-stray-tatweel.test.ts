@@ -32,6 +32,8 @@ describe('chars/stray-tatweel', () => {
                 end: 1,
                 line: 1,
                 column: 1,
+                endLine: 1,
+                endColumn: 2,
                 message: `Remove the stray tatweel "${T}": it is not stretching a letter.`,
                 fix: { start: 0, end: 1, text: '' },
             },

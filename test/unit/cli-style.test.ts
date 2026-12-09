@@ -37,6 +37,8 @@ describe('summarize', () => {
         end: 1,
         line: 1,
         column: 1,
+        endLine: 1,
+        endColumn: 2,
         ...(fixable ? { fix: { start: 0, end: 1, text: '' } } : {}),
     });
 
