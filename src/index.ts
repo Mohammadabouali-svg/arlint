@@ -11,6 +11,7 @@ export {
     allRules,
     getRule,
     latinPunctuationInArabic,
+    lookalikeLetters,
     mixedDigits,
     punctuationSpacing,
 } from './rules/index.ts';

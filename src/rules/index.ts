@@ -1,12 +1,14 @@
 import type { Rule } from '../core/types.ts';
+import { lookalikeLetters } from './chars-lookalikes.ts';
 import { mixedDigits } from './digits-mixed.ts';
 import { latinPunctuationInArabic } from './punct-latin-in-arabic.ts';
 import { punctuationSpacing } from './punct-spacing.ts';
 
-export { latinPunctuationInArabic, mixedDigits, punctuationSpacing };
+export { latinPunctuationInArabic, lookalikeLetters, mixedDigits, punctuationSpacing };
 
 /** Every built-in rule, sorted by id. */
 export const allRules: readonly Rule[] = [
+    lookalikeLetters,
     mixedDigits,
     latinPunctuationInArabic,
     punctuationSpacing,
