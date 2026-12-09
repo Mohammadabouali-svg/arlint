@@ -26,7 +26,7 @@ Run `pnpm check` before pushing.
 | `src/core/`    | The rule engine and text helpers; returns plain data and never prints              |
 | `src/rules/`   | One file per rule, registered in `src/rules/index.ts`                              |
 | `src/formats/` | File format parsers (JSON, Markdown) that turn a file into segments with offsets   |
-| `src/cli/`     | Argument parsing, file discovery, reporters and exit codes                         |
+| `src/cli/`     | `run(argv, io)`, file discovery, `arlint.config.json`, reporters and exit codes    |
 | `src/index.ts` | The public library API                                                             |
 | `test/`        | Vitest: `unit/` (rules and pure functions), `integration/` (the CLI)               |
 | `.github/`     | `workflows/ci.yml` (quality, Linux and Windows on Node 22/24/26), `dependabot.yml` |
