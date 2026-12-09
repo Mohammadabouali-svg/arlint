@@ -44,6 +44,26 @@ To show problems in pull requests with GitHub code scanning, upload the SARIF re
 | 1         | At least one error, or a file that couldn't be parsed              |
 | 2         | arlint failed: bad arguments, a missing file, a glob with no match |
 
+## Configuration
+
+Put an `arlint.config.json` in the folder you run arlint from, or pass another file with `--config <path>`:
+
+```json
+{
+  "rules": { "punct/spacing": "off", "digits/mixed": "error" },
+  "files": ["locales/ar/**/*.json", "docs/**/*.ar.md"],
+  "ignore": ["**/generated/**"]
+}
+```
+
+| Key      | What it does                                                             |
+| -------- | ------------------------------------------------------------------------ |
+| `rules`  | Sets a rule to `"error"`, `"warning"` or `"off"`                         |
+| `files`  | Files, folders or globs to check when none are named on the command line |
+| `ignore` | Globs for paths to skip                                                  |
+
+Globs are relative to the folder you run arlint from. Unknown keys and rule ids are errors, so a typo doesn't silently do nothing.
+
 ## Rules
 
 | Rule                       | Severity | Fixable | What it catches                                                                                                                           |

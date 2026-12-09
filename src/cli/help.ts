@@ -22,11 +22,22 @@ hidden folders are skipped. Quote globs so the shell doesn't expand them: "src/*
 Options:
   --fix                apply the safe fixes and write the files
   -f, --format <name>  report format: pretty (default), json or sarif
+  -c, --config <path>  config file (default: arlint.config.json, if it exists)
   -h, --help           show this help
   -v, --version        print the version
 
 Rules:
 ${rules}
+
+Config (arlint.config.json):
+  {
+    "rules": { "punct/spacing": "off", "digits/mixed": "error" },
+    "files": ["locales/ar/**/*.json", "docs/**/*.ar.md"],
+    "ignore": ["**/generated/**"]
+  }
+  "rules" sets a rule to "error", "warning" or "off"; "files" replaces the default search
+  when no files are named; "ignore" skips matching paths. Globs are relative to the
+  current folder.
 
 Exit codes: 0 no errors, 1 errors found, 2 arlint failed (bad arguments, missing files).
 Docs: https://github.com/Mohammadabouali-svg/arlint#readme

@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
-import { allRules } from '../rules/index.ts';
 import { VERSION } from '../version.ts';
+import { loadConfig } from './config.ts';
 import { discoverFiles } from './files.ts';
 import { helpText } from './help.ts';
 import { CliError, ExitCode, errorMessage, processIO, type CliIO } from './io.ts';
@@ -14,6 +14,7 @@ interface Options {
     readonly version: boolean;
     readonly fix: boolean;
     readonly reporter: Reporter;
+    readonly config?: string;
     readonly patterns: readonly string[];
 }
 
@@ -28,6 +29,7 @@ function parseOptions(argv: readonly string[]): Options {
                 version: { type: 'boolean', short: 'v' },
                 fix: { type: 'boolean' },
                 format: { type: 'string', short: 'f', default: 'pretty' },
+                config: { type: 'string', short: 'c' },
             },
         });
         const reporter = Object.hasOwn(REPORTERS, values.format)
@@ -42,6 +44,7 @@ function parseOptions(argv: readonly string[]): Options {
             version: values.version ?? false,
             fix: values.fix ?? false,
             reporter,
+            ...(values.config === undefined ? {} : { config: values.config }),
             patterns: positionals,
         };
     } catch (error) {
@@ -67,7 +70,9 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
             return ExitCode.Ok;
         }
 
-        const files = discoverFiles(options.patterns, io.cwd);
+        const config = loadConfig(io.cwd, options.config);
+        const patterns = options.patterns.length > 0 ? options.patterns : (config.files ?? []);
+        const files = discoverFiles(patterns, io.cwd, config.ignore);
         const context = {
             style: createStyle(supportsColor(io.stdout, io.env)),
             fixing: options.fix,
@@ -83,7 +88,7 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
             return ExitCode.Ok;
         }
 
-        const results = files.map((file) => lintFile(file, allRules, options.fix));
+        const results = files.map((file) => lintFile(file, config.rules, options.fix));
         io.stdout.write(options.reporter(results, context));
         if (options.fix) {
             const fixed = results.reduce((sum, result) => sum + (result.fixed ?? 0), 0);

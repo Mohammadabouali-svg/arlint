@@ -104,9 +104,14 @@ function walk(directory: string): string[] {
  * Finds the files to lint. A file is always checked when its format is supported; a directory
  * contributes its Arabic locale files and Arabic Markdown (see `isArabicPath`); a glob
  * contributes every supported file it matches. No patterns means the working directory.
- * Throws `CliError` for a path that doesn't exist or a glob that matches nothing.
+ * Paths matching an `ignore` glob are left out. Throws `CliError` for a path that doesn't
+ * exist or a glob that matches nothing.
  */
-export function discoverFiles(patterns: readonly string[], cwd: string): DiscoveredFile[] {
+export function discoverFiles(
+    patterns: readonly string[],
+    cwd: string,
+    ignore: readonly RegExp[] = []
+): DiscoveredFile[] {
     const found = new Map<string, DiscoveredFile>();
     const add = (absolutePath: string, format: FileFormat): void => {
         const path = toDisplay(cwd, absolutePath);
@@ -152,7 +157,9 @@ export function discoverFiles(patterns: readonly string[], cwd: string): Discove
         }
     }
 
-    return [...found.values()].sort((a, b) => (a.path < b.path ? -1 : +(a.path > b.path)));
+    return [...found.values()]
+        .filter((file) => !ignore.some((glob) => glob.test(file.path)))
+        .sort((a, b) => (a.path < b.path ? -1 : +(a.path > b.path)));
 }
 
 function safeWalk(directory: string): string[] {
