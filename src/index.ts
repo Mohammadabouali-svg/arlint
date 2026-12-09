@@ -1,1 +1,17 @@
 export { VERSION } from './version.ts';
+export { hasArabic } from './core/arabic.ts';
+export { fixText, lint } from './core/engine.ts';
+export type { FixOptions, FixTextResult, LintOptions } from './core/engine.ts';
+export { applyEdits } from './core/fix.ts';
+export type { FixResult } from './core/fix.ts';
+export { createLocator } from './core/position.ts';
+export type { Position } from './core/position.ts';
+export type {
+    Finding,
+    Rule,
+    RuleContext,
+    RuleReport,
+    Segment,
+    Severity,
+    TextEdit,
+} from './core/types.ts';
