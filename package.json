@@ -1,0 +1,41 @@
+{
+    "name": "arlint",
+    "version": "0.0.0-development",
+    "description": "A linter for Arabic text in locale files and Markdown: punctuation, mixed digits, bidi isolation, look-alike letters, Arabic plural forms and placeholder drift, with safe autofixes.",
+    "type": "module",
+    "files": [
+        "dist"
+    ],
+    "sideEffects": false,
+    "scripts": {},
+    "keywords": [
+        "arabic",
+        "lint",
+        "linter",
+        "i18n",
+        "l10n",
+        "localization",
+        "rtl",
+        "bidi",
+        "typography",
+        "plurals",
+        "cli"
+    ],
+    "author": {
+        "name": "Mohammad Abouali",
+        "url": "https://github.com/Mohammadabouali-svg"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Mohammadabouali-svg/arlint.git"
+    },
+    "bugs": {
+        "url": "https://github.com/Mohammadabouali-svg/arlint/issues"
+    },
+    "homepage": "https://github.com/Mohammadabouali-svg/arlint#readme",
+    "engines": {
+        "node": ">=22.12.0"
+    },
+    "packageManager": "pnpm@12.14.0"
+}
