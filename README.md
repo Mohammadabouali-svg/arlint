@@ -8,11 +8,12 @@ arlint catches the small, repeated mistakes in Arabic UI text and docs, whether 
 
 ## Rules
 
-| Rule                    | Severity | Fixable | What it catches                                                          |
-| ----------------------- | -------- | ------- | ------------------------------------------------------------------------ |
-| `punct/latin-in-arabic` | error    | yes     | Latin `,` `;` `?` next to Arabic words; the fix uses `،` `؛` `؟` instead |
+| Rule                    | Severity | Fixable | What it catches                                                                           |
+| ----------------------- | -------- | ------- | ----------------------------------------------------------------------------------------- |
+| `punct/latin-in-arabic` | error    | yes     | Latin `,` `;` `?` next to Arabic words; the fix uses `،` `؛` `؟` instead                  |
+| `punct/spacing`         | warning  | yes     | A space before `،` `؛` `؟` `!` `:` `.`, or no space between them and the next Arabic word |
 
-Rules only look at text that contains Arabic script. `punct/latin-in-arabic` leaves alone number separators (`1,000`), URLs, email addresses, placeholders (`{name}`, `{{name}}`, `%s`, ICU argument syntax), HTML tags and entities, code spans, and punctuation between two Latin words.
+Rules only look at text that contains Arabic script, and never touch number separators (`1,000`), URLs, email addresses, placeholders (`{name}`, `{{name}}`, `%s`, ICU argument syntax), HTML tags and entities, or code spans. `punct/latin-in-arabic` also leaves punctuation between two Latin words alone. `punct/spacing` leaves indentation, ellipses (`...`), decimals (`.5`), emoticons (`:)`) and abbreviations (`أ.د`) alone.
 
 ## License
 
