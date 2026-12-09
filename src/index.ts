@@ -19,6 +19,7 @@ export {
     strayTatweel,
 } from './rules/index.ts';
 export type {
+    DecodedText,
     Finding,
     Rule,
     RuleContext,

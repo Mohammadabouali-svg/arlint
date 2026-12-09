@@ -8,10 +8,27 @@ export interface TextEdit {
     readonly text: string;
 }
 
+/**
+ * Text that differs from its source because the source escapes it, such as the JSON string
+ * `"م
+"`. Rules see `text`; findings and fixes are mapped back through `offsets`.
+ */
+export interface DecodedText {
+    readonly text: string;
+    /** The source offset of each UTF-16 index of `text`, plus one entry for its end. */
+    readonly offsets: readonly number[];
+    /** Escapes fix text for the source, such as quotes and backslashes in a JSON string. */
+    readonly encode: (text: string) => string;
+}
+
 /** A part of the source that rules look at, such as one JSON string value or one Markdown line. */
 export interface Segment {
     readonly start: number;
     readonly end: number;
+    /** Where the text lives, such as the key path `home.title` of a JSON string. */
+    readonly path?: string;
+    /** Set when the source escapes the text; otherwise rules see `source.slice(start, end)`. */
+    readonly decoded?: DecodedText;
 }
 
 /** What a rule reports. Offsets are relative to the segment text the rule was given. */
@@ -47,5 +64,7 @@ export interface Finding {
     readonly end: number;
     readonly line: number;
     readonly column: number;
+    /** The segment's path, such as the JSON key path `home.title`. */
+    readonly path?: string;
     readonly fix?: TextEdit;
 }

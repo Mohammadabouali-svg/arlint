@@ -1,7 +1,7 @@
 import { hasArabic } from './arabic.ts';
 import { applyEdits } from './fix.ts';
 import { createLocator } from './position.ts';
-import type { Finding, Rule, Segment, TextEdit } from './types.ts';
+import type { Finding, Rule, Segment } from './types.ts';
 
 export interface LintOptions {
     readonly rules: readonly Rule[];
@@ -11,6 +11,11 @@ export interface LintOptions {
 
 export interface FixOptions {
     readonly rules: readonly Rule[];
+    /**
+     * Finds the segments of a source, such as the strings of a JSON file. It runs again after
+     * every pass, because fixes move offsets. Defaults to the whole source as one segment.
+     */
+    readonly segments?: (source: string) => readonly Segment[];
     /** Upper bound on fix passes; each pass applies the edits that didn't overlap. */
     readonly maxPasses?: number;
 }
@@ -29,22 +34,35 @@ export function lint(source: string, options: LintOptions): Finding[] {
     const findings: Finding[] = [];
 
     for (const segment of segments) {
-        const text = source.slice(segment.start, segment.end);
+        const { decoded } = segment;
+        const text = decoded ? decoded.text : source.slice(segment.start, segment.end);
         if (!hasArabic(text)) continue;
+        const toSource = (index: number): number =>
+            decoded ? (decoded.offsets[index] ?? segment.end) : segment.start + index;
 
         for (const rule of options.rules) {
             for (const report of rule.check({ text })) {
-                const start = segment.start + report.start;
+                const start = toSource(report.start);
                 const { line, column } = locate(start);
+                const { fix } = report;
                 const finding: Finding = {
                     ruleId: rule.id,
                     severity: rule.severity,
                     message: report.message,
                     start,
-                    end: segment.start + report.end,
+                    end: toSource(report.end),
                     line,
                     column,
-                    ...(report.fix ? { fix: shift(report.fix, segment.start) } : {}),
+                    ...(segment.path === undefined ? {} : { path: segment.path }),
+                    ...(fix
+                        ? {
+                              fix: {
+                                  start: toSource(fix.start),
+                                  end: toSource(fix.end),
+                                  text: decoded ? decoded.encode(fix.text) : fix.text,
+                              },
+                          }
+                        : {}),
                 };
                 findings.push(finding);
             }
@@ -60,24 +78,26 @@ export function lint(source: string, options: LintOptions): Finding[] {
 }
 
 /**
- * Lints the whole text and applies fixes until nothing fixable is left or `maxPasses` is
- * reached. Fixes move offsets, so this takes plain text; file formats fix each value in turn.
+ * Lints the source and applies fixes until nothing fixable is left or `maxPasses` is reached.
+ * Pass `segments` for a file format: it finds the segments again after every pass.
  */
 export function fixText(source: string, options: FixOptions): FixTextResult {
     const maxPasses = options.maxPasses ?? 10;
     let output = source;
     let passes = 0;
 
+    const lintOutput = (): Finding[] =>
+        lint(output, {
+            rules: options.rules,
+            ...(options.segments ? { segments: options.segments(output) } : {}),
+        });
+
     while (passes < maxPasses) {
-        const edits = lint(output, { rules: options.rules }).flatMap((f) => (f.fix ? [f.fix] : []));
+        const edits = lintOutput().flatMap((f) => (f.fix ? [f.fix] : []));
         if (edits.length === 0) break;
         output = applyEdits(output, edits).output;
         passes++;
     }
 
-    return { output, findings: lint(output, { rules: options.rules }), passes };
-}
-
-function shift(edit: TextEdit, by: number): TextEdit {
-    return { start: edit.start + by, end: edit.end + by, text: edit.text };
+    return { output, findings: lintOutput(), passes };
 }

@@ -125,6 +125,36 @@ describe('lint', () => {
         expect(findings[0]?.fix).toEqual({ start: ar + 1, end: ar + 2, text: '،' });
     });
 
+    it('maps decoded segments back through their offsets and encodes fixes', () => {
+        // The JSON string "\u0646عم," decodes to "نعم,": the first letter is a 6-character escape.
+        const BS = String.fromCharCode(92);
+        const source = `"${BS}u0646عم,"`;
+        const findings = lint(source, {
+            rules: [commaRule],
+            segments: [
+                {
+                    start: 1,
+                    end: 10,
+                    path: 'home.title',
+                    decoded: {
+                        text: 'نعم,',
+                        offsets: [1, 7, 8, 9, 10],
+                        encode: (text) => `<${text}>`,
+                    },
+                },
+            ],
+        });
+        expect(findings).toEqual([
+            expect.objectContaining({
+                start: 9,
+                end: 10,
+                column: 10,
+                path: 'home.title',
+                fix: { start: 9, end: 10, text: '<،>' },
+            }),
+        ]);
+    });
+
     it('sorts by position, then rule id', () => {
         const findings = lint(',مرحبا', { rules: [firstCharRule, commaRule] });
         expect(findings.map((f) => f.ruleId)).toEqual(['test/comma', 'test/first']);
@@ -146,6 +176,18 @@ describe('fixText', () => {
             findings: [],
             passes: 0,
         });
+    });
+
+    it('finds the segments again after every pass', () => {
+        // Each pass shifts the second value, so stale offsets would corrupt it.
+        const segmentsOf = (text: string) =>
+            [...text.matchAll(/[^|]+/g)].map((m) => ({
+                start: m.index,
+                end: m.index + m[0].length,
+            }));
+        const result = fixText('نعم,,|لا,', { rules: [commaRule], segments: segmentsOf });
+        expect(result.output).toBe('نعم،،|لا،');
+        expect(result.findings).toEqual([]);
     });
 
     it('stops at maxPasses', () => {
