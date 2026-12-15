@@ -4,7 +4,7 @@ Instructions for coding agents (and people) working on arlint. `CLAUDE.md` impor
 
 ## What arlint is
 
-A zero-dependency npm package with two faces: a CLI (`arlint`) and a typed library. It lints Arabic text in locale files (JSON, YAML) and Markdown: Latin punctuation in Arabic sentences, mixed digit systems, unisolated left-to-right runs, stray bidi controls, look-alike Persian letters, corrupted presentation forms, missing Arabic plural forms and placeholders that drifted from the source language. Safe problems come with autofixes.
+A zero-dependency npm package, `@mohammad-abou-ali/arlint`, with two faces: a CLI (`arlint`) and a typed library. It lints Arabic text in locale files (JSON, YAML) and Markdown: Latin punctuation in Arabic sentences, mixed digit systems, unisolated left-to-right runs, stray bidi controls, look-alike Persian letters, corrupted presentation forms, missing Arabic plural forms and placeholders that drifted from the source language. Safe problems come with autofixes.
 
 ## Commands
 

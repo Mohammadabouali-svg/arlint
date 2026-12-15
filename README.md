@@ -8,6 +8,14 @@ arlint catches the small, repeated mistakes in Arabic UI text and docs, whether 
 
 ## Usage
 
+The package is published as `@mohammad-abou-ali/arlint` and installs an `arlint` command:
+
+```sh
+npm install --save-dev @mohammad-abou-ali/arlint
+```
+
+Without installing, run it with `npx @mohammad-abou-ali/arlint`.
+
 ```sh
 npx arlint                          # Arabic locale files and Markdown in this folder
 npx arlint locales/ar docs          # specific folders

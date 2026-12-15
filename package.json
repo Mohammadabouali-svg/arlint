@@ -1,5 +1,5 @@
 {
-    "name": "arlint",
+    "name": "@mohammad-abou-ali/arlint",
     "version": "0.0.0-development",
     "description": "A linter for Arabic text in locale files and Markdown: punctuation, mixed digits, bidi isolation, look-alike letters, Arabic plural forms and placeholder drift, with safe autofixes.",
     "type": "module",
