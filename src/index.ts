@@ -20,6 +20,7 @@ export {
     repeatedSpaces,
     strayControls,
     strayTatweel,
+    unisolatedLtr,
 } from './rules/index.ts';
 export type {
     DecodedText,
