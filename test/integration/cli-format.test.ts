@@ -99,9 +99,9 @@ describe('arlint --format sarif', () => {
         expect(ids).toContain('punct/latin-in-arabic');
         expect(ids.at(-1)).toBe('parse-error');
         expect(run.tool.driver.rules[0]).toEqual({
-            id: 'chars/lookalikes',
+            id: 'bidi/stray-controls',
             shortDescription: {
-                text: 'Use Arabic letters instead of look-alike Persian and Urdu letters.',
+                text: 'Remove broken or redundant bidi controls and zero-width characters.',
             },
             helpUri: 'https://github.com/Mohammadabouali-svg/arlint#rules',
             defaultConfiguration: { level: 'error' },

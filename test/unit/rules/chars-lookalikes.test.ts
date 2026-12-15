@@ -16,7 +16,7 @@ const fix = (text: string) => fixText(text, { rules }).output;
 describe('chars/lookalikes', () => {
     it('is registered', () => {
         expect(getRule('chars/lookalikes')).toBe(lookalikeLetters);
-        expect(allRules[0]).toBe(lookalikeLetters);
+        expect(allRules).toContain(lookalikeLetters);
     });
 
     it('passes text written with Arabic letters', () => {

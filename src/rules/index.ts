@@ -1,4 +1,5 @@
 import type { Rule } from '../core/types.ts';
+import { strayControls } from './bidi-stray-controls.ts';
 import { lookalikeLetters } from './chars-lookalikes.ts';
 import { presentationForms } from './chars-presentation-forms.ts';
 import { repeatedSpaces } from './chars-repeated-spaces.ts';
@@ -14,11 +15,13 @@ export {
     presentationForms,
     punctuationSpacing,
     repeatedSpaces,
+    strayControls,
     strayTatweel,
 };
 
 /** Every built-in rule, sorted by id. */
 export const allRules: readonly Rule[] = [
+    strayControls,
     lookalikeLetters,
     presentationForms,
     repeatedSpaces,

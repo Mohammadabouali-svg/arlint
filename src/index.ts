@@ -18,6 +18,7 @@ export {
     presentationForms,
     punctuationSpacing,
     repeatedSpaces,
+    strayControls,
     strayTatweel,
 } from './rules/index.ts';
 export type {
