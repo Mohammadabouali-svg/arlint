@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+### Features
+
+* add bidi/unisolated-ltr rule ([cc0aca7](https://github.com/Mohammadabouali-svg/arlint/commit/cc0aca797d871b62663ab683a57ba96f0ca78ad0))
+
 ## [0.2.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.1.1...v0.2.0) (2026-12-15)
 
 ### Features
