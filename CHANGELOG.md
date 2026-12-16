@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.4.0...v0.5.0) (2026-12-16)
+
+### Features
+
+* add i18n/untranslated rule ([92ac651](https://github.com/Mohammadabouali-svg/arlint/commit/92ac6511616e2ecee05c3b6a4d88b680f13a5691))
+
 ## [0.4.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.3.0...v0.4.0) (2026-12-16)
 
 ### Features
