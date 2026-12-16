@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.3.0...v0.4.0) (2026-12-16)
+
+### Features
+
+* add i18n/placeholders rule with source-locale files ([5f7a288](https://github.com/Mohammadabouali-svg/arlint/commit/5f7a2887faf38351066dd04099fd652c6f5109fc))
+
 ## [0.3.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 ### Features
