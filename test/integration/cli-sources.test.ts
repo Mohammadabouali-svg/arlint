@@ -49,6 +49,20 @@ describe('source files', () => {
         expect(result.stdout).not.toContain('README.ar.md');
     });
 
+    it('reports strings left in the source language', async () => {
+        const dir = files({
+            'locales/en/a.json': '{"save": "Save", "ok": "OK", "hi": "Hello"}',
+            'locales/ar/a.json': '{"save": "Save", "ok": "OK", "hi": "مرحبا", "new": "New"}',
+        });
+        const result = await cli([], { cwd: dir });
+        expect(result.code).toBe(0);
+        expect(result.stdout).toContain(
+            '1:11  warning  This text is the same as the source text; translate it. (save)'
+        );
+        expect(result.stdout).not.toContain('(ok)');
+        expect(result.stdout).not.toContain('(new)');
+    });
+
     it('uses "sourceLocale" from the config', async () => {
         const dir = files({
             'ar.json': '{"hi": "مرحبا"}',

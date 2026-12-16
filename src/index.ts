@@ -25,6 +25,7 @@ export {
     strayControls,
     strayTatweel,
     unisolatedLtr,
+    untranslated,
 } from './rules/index.ts';
 export type {
     DecodedText,

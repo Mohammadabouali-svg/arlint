@@ -36,7 +36,7 @@ Run `pnpm check` before pushing.
 - **Zero runtime dependencies.** The CLI and the library use Node.js built-ins only.
 - **The core never prints.** `src/core` and `src/rules` return plain data; output happens in `src/cli`.
 - **Fixes are safe or absent.** An autofix only ships when it can't change meaning. Anything that needs judgment is a report or a suggestion, never a silent rewrite.
-- **Arabic-only scope.** Rules only fire on text that contains Arabic script, so English strings in the same file are never touched.
+- **Arabic-only scope.** Rules only fire on text that contains Arabic script, so English strings in the same file are never touched. The one exception is `i18n/untranslated` (scope `translation`), which reports strings of an Arabic locale file that are still in the source language.
 - **Deterministic.** Results are sorted by file, line, then column.
 - **Stdout is for the report only.** Messages and warnings go to stderr.
 - **Cross-platform.** macOS, Linux and Windows, Node 22.12 or later.
