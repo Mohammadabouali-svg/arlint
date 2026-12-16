@@ -1,0 +1,90 @@
+name: Wrong result
+description: A rule reported text that is correct, missed a real problem, or its fix changed the meaning.
+title: '[result] <rule>: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. A linter people can't trust gets turned off, so false positives and bad fixes matter most.
+
+        Write invisible characters (bidi marks, zero-width joiners) as `\u` escapes, for example `\u200F`, so they survive copying.
+
+  - type: dropdown
+    id: rule
+    attributes:
+      label: Rule
+      # Pinned to the built-in rules (src/rules/index.ts) by test/repo/community.test.ts.
+      options:
+        - bidi/stray-controls
+        - bidi/unisolated-ltr
+        - chars/lookalikes
+        - chars/presentation-forms
+        - chars/repeated-spaces
+        - chars/stray-tatweel
+        - digits/mixed
+        - i18n/placeholders
+        - i18n/plural-forms
+        - i18n/untranslated
+        - punct/latin-in-arabic
+        - punct/spacing
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - It reported text that is correct (a false positive)
+        - It missed a real problem
+        - Its fix changed the meaning or broke the text
+        - The message or the location is wrong
+    validations:
+      required: true
+
+  - type: textarea
+    id: text
+    attributes:
+      label: The text
+      description: The smallest string or file that shows it. For a JSON file, include the key; for i18n rules, include the source text too.
+      placeholder: '{"title": "مرحبا, بك"}'
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: What arlint printed
+      description: The command and its output, or `--format json` for the exact offsets.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is right, and why
+      description: What a careful Arabic writer would expect here. A reference (a style guide, a dictionary, the Unicode standard) helps.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: arlint version
+      description: Output of `arlint --version`.
+      placeholder: 0.6.0
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I reproduced this with the latest arlint release.
+          required: true
+        - label: I searched existing issues.
+          required: true

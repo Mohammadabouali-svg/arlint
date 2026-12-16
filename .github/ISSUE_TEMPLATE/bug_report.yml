@@ -1,0 +1,88 @@
+name: Bug report
+description: arlint crashed, printed an error it shouldn't, or wrote a file wrong.
+title: '[bug] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for crashes, errors and broken behavior. If a rule reported the wrong thing or its fix was wrong, use the **Wrong result** form instead. For security issues, follow the [security policy](https://github.com/Mohammadabouali-svg/arlint/blob/main/SECURITY.md) and don't open an issue.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What arlint did, including any error message.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command or code
+      description: The exact command, or the library call, so it can be run again. Include `arlint.config.json` if you use one.
+      placeholder: npx @mohammad-abou-ali/arlint locales/ar --fix
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: The smallest file (or file layout) that shows the problem. Rename anything private.
+      render: text
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Everything arlint printed, on stdout and stderr, and its exit code (`echo $?`).
+      render: text
+
+  - type: input
+    id: version
+    attributes:
+      label: arlint version
+      description: Output of `arlint --version`.
+      placeholder: 0.6.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Windows
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node --version`.
+      placeholder: v22.12.0
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I reproduced this with the latest arlint release.
+          required: true
+        - label: I searched existing issues.
+          required: true

@@ -1,0 +1,10 @@
+# Every issue goes through a form, so reports arrive with what is needed to reproduce them.
+# For security issues, follow SECURITY.md instead of opening an issue.
+blank_issues_enabled: false
+contact_links:
+  - name: Read the documentation
+    url: https://github.com/Mohammadabouali-svg/arlint#readme
+    about: Usage, configuration, translations and every rule with what it leaves alone.
+  - name: Report a security vulnerability
+    url: https://github.com/Mohammadabouali-svg/arlint/blob/main/SECURITY.md
+    about: Please don't open a public issue; the security policy explains how to report privately.

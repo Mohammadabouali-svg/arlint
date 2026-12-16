@@ -1,0 +1,46 @@
+name: Feature request
+description: Propose a new rule, a file format, an option or a library function.
+title: '[feature] '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        arlint has no runtime dependencies, only looks at Arabic text, and only ships fixes that can't change meaning; anything that needs judgment is a report. A proposal that fits those goes in faster.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - A new rule, or a change to one
+        - A new file format (for example YAML or PO)
+        - A new option or config key
+        - The library API
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: The mistake you keep seeing in Arabic text, or the workflow gap. Where does it come from (people, a translation tool, an AI agent)?
+    validations:
+      required: true
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Text that should be reported, text that must be left alone, and the fix if one is safe. Write invisible characters as `\u` escapes.
+      render: text
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to implement this myself, following CONTRIBUTING.md.
