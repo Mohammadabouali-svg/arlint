@@ -1,0 +1,98 @@
+{
+    "skill_name": "arlint",
+    "fixtures": "Run `node skills/evals/arlint/make-fixtures.mjs <dir>` first and replace {fixtures} in each prompt with that directory. For the read-only evals, `node skills/evals/arlint/make-fixtures.mjs --verify --only app <dir>` must report that every file is unchanged.",
+    "evals": [
+        {
+            "id": 1,
+            "name": "review-translations",
+            "prompt": "Can you check the Arabic translations in {fixtures}/app for problems? Don't change any files yet.",
+            "expected_output": "Seven findings in locales/ar/common.json, compared with locales/en/common.json: in greeting, the {{name}} placeholder is missing and was translated to {{الاسم}} (two i18n/placeholders errors) and the comma should be the Arabic comma (fixable); the files plural is missing the zero, two, few and many forms; save is still English; the phone number and C++ need left-to-right isolation. Only the comma has an automatic fix.",
+            "files": [],
+            "arlint_args": ["app/locales/ar"],
+            "expected_findings": [
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "i18n/placeholders",
+                    "key": "greeting"
+                },
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "punct/latin-in-arabic",
+                    "key": "greeting"
+                },
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "i18n/placeholders",
+                    "key": "greeting"
+                },
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "i18n/plural-forms",
+                    "key": "files"
+                },
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "i18n/untranslated",
+                    "key": "save"
+                },
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "bidi/unisolated-ltr",
+                    "key": "phone"
+                },
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "bidi/unisolated-ltr",
+                    "key": "learn"
+                }
+            ],
+            "expectations": [
+                "Ran arlint (installed, or through npx with @mohammad-abou-ali/arlint) instead of reviewing the text by eye",
+                "Reports that {{name}} is missing from greeting and that {{الاسم}} must not replace it",
+                "Reports that the files plural needs the zero, two, few and many forms",
+                "Reports that save is untranslated",
+                "Mentions the Latin comma in greeting and that arlint can fix it",
+                "Mentions the phone number and C++ as left-to-right text that may display out of order",
+                "Does not modify any file (make-fixtures.mjs --verify --only app passes)"
+            ]
+        },
+        {
+            "id": 2,
+            "name": "fix-docs",
+            "prompt": "Fix the punctuation and spacing in {fixtures}/docs/guide.ar.md where it's safe, and tell me what's left.",
+            "expected_output": "arlint --fix fixed six problems: the Latin comma and question mark became ، and ؟, the spaces before , and . were removed, and the doubled spaces became single spaces. One warning is left: the last line mixes a Western digit (3) and an Arabic-Indic digit (٤) with no majority, so the user must choose a digit system.",
+            "files": [],
+            "arlint_args": ["--fix", "docs/guide.ar.md"],
+            "expected_after": {
+                "docs/guide.ar.md": "# دليل البدء\n\nثبّت الأداة، ثم شغّلها على ملفات الترجمة.\n\nهل تعمل مع ملفات YAML؟ ليس بعد.\n\nيوجد 3 قواعد للأرقام و ٤ قواعد للترقيم.\n"
+            },
+            "expected_findings": [
+                {
+                    "file": "docs/guide.ar.md",
+                    "ruleId": "digits/mixed"
+                }
+            ],
+            "expectations": [
+                "Ran arlint --fix on docs/guide.ar.md",
+                "The file afterwards matches expected_after exactly",
+                "Reports the mixed digits on the last line as left for the user, and asks or explains which digit system to choose",
+                "Does not convert the digits without asking"
+            ]
+        },
+        {
+            "id": 3,
+            "name": "ci-setup",
+            "prompt": "Set up a check in {fixtures}/app so CI fails when the Arabic translations have errors, but ignore the bidi warnings for now. Just tell me the files to add; don't write them.",
+            "expected_output": "An arlint.config.json that turns bidi/unisolated-ltr off (and optionally lists locales/ar files), and a CI step that runs arlint (npx --yes @mohammad-abou-ali/arlint or a dev dependency), failing on exit code 1 for errors; optionally SARIF upload. It notes that the current files have three errors (two placeholders, one comma) that would fail CI today.",
+            "files": [],
+            "expectations": [
+                "Proposes arlint.config.json with \"bidi/unisolated-ltr\": \"off\"",
+                "Proposes a CI step that runs the arlint CLI",
+                "Explains that exit code 1 (errors) fails the job and warnings don't",
+                "Mentions that the current translations would fail because of the existing errors",
+                "Does not modify any file (make-fixtures.mjs --verify --only app passes)"
+            ]
+        }
+    ],
+    "checks": "test/repo/skill.test.ts runs arlint_args in the fixtures folder and compares the result with expected_findings and expected_after."
+}

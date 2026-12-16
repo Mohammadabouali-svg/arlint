@@ -1,0 +1,54 @@
+[
+    {
+        "query": "check the Arabic translations in locales/ar for mistakes",
+        "should_trigger": true
+    },
+    {
+        "query": "review ar.json, the translator used English commas everywhere",
+        "should_trigger": true
+    },
+    {
+        "query": "our Arabic UI shows phone numbers backwards",
+        "should_trigger": true
+    },
+    {
+        "query": "make sure the Arabic plurals have all the forms",
+        "should_trigger": true
+    },
+    {
+        "query": "find placeholders that got translated in the Arabic locale file",
+        "should_trigger": true
+    },
+    {
+        "query": "proofread README.ar.md",
+        "should_trigger": true
+    },
+    {
+        "query": "add a CI check for our Arabic strings",
+        "should_trigger": true
+    },
+    {
+        "query": "which strings in ar.json are still in English",
+        "should_trigger": true
+    },
+    {
+        "query": "translate this paragraph into Arabic",
+        "should_trigger": false
+    },
+    {
+        "query": "lint the TypeScript files in src",
+        "should_trigger": false
+    },
+    {
+        "query": "check the French translations for missing keys",
+        "should_trigger": false
+    },
+    {
+        "query": "set up eslint for the project",
+        "should_trigger": false
+    },
+    {
+        "query": "how do I make my website right-to-left in CSS",
+        "should_trigger": false
+    }
+]
