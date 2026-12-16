@@ -19,6 +19,7 @@ export {
     lookalikeLetters,
     mixedDigits,
     placeholderDrift,
+    pluralForms,
     presentationForms,
     punctuationSpacing,
     repeatedSpaces,
