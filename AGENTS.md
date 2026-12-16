@@ -21,15 +21,16 @@ Run `pnpm check` before pushing.
 
 ## Layout
 
-| Path           | Holds                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| `src/core/`    | The rule engine and text helpers; returns plain data and never prints                                |
-| `src/rules/`   | One file per rule, registered in `src/rules/index.ts`                                                |
-| `src/formats/` | File format parsers (JSON, Markdown) that turn a file into segments with offsets                     |
-| `src/cli/`     | `run(argv, io)`, file discovery, source-locale files, `arlint.config.json`, reporters and exit codes |
-| `src/index.ts` | The public library API                                                                               |
-| `test/`        | Vitest: `unit/` (rules and pure functions), `integration/` (the CLI)                                 |
-| `.github/`     | `workflows/ci.yml` (quality, Linux and Windows on Node 22/24/26), `dependabot.yml`                   |
+| Path           | Holds                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`    | The rule engine and text helpers; returns plain data and never prints                                                           |
+| `src/rules/`   | One file per rule, registered in `src/rules/index.ts`                                                                           |
+| `src/formats/` | File format parsers (JSON, Markdown) that turn a file into segments with offsets                                                |
+| `src/cli/`     | `run(argv, io)`, file discovery, source-locale files, `arlint.config.json`, reporters and exit codes                            |
+| `src/index.ts` | The public library API                                                                                                          |
+| `test/`        | Vitest: `unit/` (rules and pure functions), `integration/` (the CLI), `repo/` (issue forms, skill)                              |
+| `skills/`      | `arlint/` (the agent skill, not in the npm package) and `evals/arlint/` (its evals and fixtures)                                |
+| `.github/`     | `workflows/` (`ci.yml`: quality, Linux and Windows on Node 22/24/26; `release.yml`), `dependabot.yml`, issue forms, PR template |
 
 ## Product rules
 
@@ -43,7 +44,7 @@ Run `pnpm check` before pushing.
 
 ## Keep everything in sync
 
-Every change lands with its docs and tests in the same commit or branch: the rule table in `README.md`, the `--help` text, unit tests for each rule (a passing case, a failing case and the fix), and this file when the layout, commands or rules change.
+Every change lands with its docs and tests in the same commit or branch: the rule table in `README.md`, the `--help` text, unit tests for each rule (a passing case, a failing case and the fix), the rule list in `.github/ISSUE_TEMPLATE/wrong_result.yml`, the agent skill in `skills/arlint/` (and its evals), `CONTRIBUTING.md`, and this file when the layout, commands or rules change. `test/repo/` fails when the issue form or the skill falls out of step with the rules or options.
 
 ## Workflow and conventions
 

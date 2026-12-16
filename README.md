@@ -104,6 +104,20 @@ Strings are matched by key path. Without a source file, the `i18n/` rules are sk
 
 Rules only look at text that contains Arabic script (`i18n/untranslated` also looks at strings that have a source text, to find the ones left untranslated), and never touch number separators (`1,000`), URLs, email addresses, placeholders (`{name}`, `{{name}}`, `%s`, ICU argument syntax), HTML tags and entities, or code spans. `punct/latin-in-arabic` also leaves punctuation between two Latin words alone. `punct/spacing` leaves indentation, ellipses (`...`), decimals (`.5`), emoticons (`:)`) and abbreviations (`أ.د`) alone. `digits/mixed` converts numbers to the digit system most of the string uses (Persian digits become Arabic-Indic), reports a tie without a fix, and skips digits inside Latin words such as `MP3` or `v2.0`. `chars/lookalikes` only reports a Persian `ی` at the end of a word, since it could stand for `ي` or `ى`, and skips text that uses letters Arabic doesn't have (`پ` `چ` `ژ` `گ` and Urdu letters), because that text is Persian or Urdu. `chars/presentation-forms` keeps ornate parentheses (`﴾ ﴿`), honorifics such as `ﷺ`, the basmala `﷽` and the rial sign `﷼`, which people use on purpose. `bidi/stray-controls` only removes characters that change neither the text nor how it is displayed; overrides and unbalanced controls are reported for you to fix, and zero-width joiners and non-joiners are left alone. `bidi/unisolated-ltr` assumes the text is shown right to left, skips text that is already isolated, and ignores brackets, quotes and sentence punctuation after a word. `chars/stray-tatweel` keeps decorative tatweel between joining letters (`كـتاب`), abbreviations such as `هـ`, and tatweel that carries a diacritic.
 
+## Agent skill
+
+[`skills/arlint`](https://github.com/Mohammadabouali-svg/arlint/blob/main/skills/arlint/SKILL.md) is an [Agent Skill](https://agentskills.io) that teaches coding agents (Claude Code, Codex, Gemini CLI, OpenCode, GitHub Copilot) to run arlint, apply only the safe fixes and propose the rest instead of rewriting Arabic text silently. Install it with:
+
+```sh
+npx skills add Mohammadabouali-svg/arlint --skill arlint
+```
+
+See [skills/README.md](https://github.com/Mohammadabouali-svg/arlint/blob/main/skills/README.md) for other agents and the evals.
+
+## Contributing
+
+False positives and wrong fixes are the most useful reports: open a [wrong result](https://github.com/Mohammadabouali-svg/arlint/issues/new?template=wrong_result.yml) issue. [CONTRIBUTING.md](https://github.com/Mohammadabouali-svg/arlint/blob/main/CONTRIBUTING.md) covers the setup, the product rules and how to add a rule. Please report security issues privately as described in [SECURITY.md](https://github.com/Mohammadabouali-svg/arlint/blob/main/SECURITY.md), and follow the [Code of Conduct](https://github.com/Mohammadabouali-svg/arlint/blob/main/CODE_OF_CONDUCT.md).
+
 ## License
 
 [MIT](https://github.com/Mohammadabouali-svg/arlint/blob/main/LICENSE)
