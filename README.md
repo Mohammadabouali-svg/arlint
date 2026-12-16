@@ -64,27 +64,41 @@ Put an `arlint.config.json` in the folder you run arlint from, or pass another f
 }
 ```
 
-| Key      | What it does                                                             |
-| -------- | ------------------------------------------------------------------------ |
-| `rules`  | Sets a rule to `"error"`, `"warning"` or `"off"`                         |
-| `files`  | Files, folders or globs to check when none are named on the command line |
-| `ignore` | Globs for paths to skip                                                  |
+| Key            | What it does                                                                        |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `rules`        | Sets a rule to `"error"`, `"warning"` or `"off"`                                    |
+| `files`        | Files, folders or globs to check when none are named on the command line            |
+| `ignore`       | Globs for paths to skip                                                             |
+| `sourceLocale` | The locale of the source texts that translations are compared with (default `"en"`) |
 
 Globs are relative to the folder you run arlint from. Unknown keys and rule ids are errors, so a typo doesn't silently do nothing.
 
+## Translations
+
+Rules starting with `i18n/` compare each Arabic JSON file with its source-language file. arlint finds that file by swapping the Arabic locale in the path for `sourceLocale`:
+
+| Arabic file              | Source file              |
+| ------------------------ | ------------------------ |
+| `locales/ar/common.json` | `locales/en/common.json` |
+| `ar.json`, `ar-SA.json`  | `en.json`                |
+| `messages.ar.json`       | `messages.en.json`       |
+
+Strings are matched by key path. Without a source file, the `i18n/` rules are skipped. Placeholders are i18next interpolation and nesting (`{{name}}`, `$t(key)`), ICU arguments (`{count}`, `{count, plural, ...}`) and printf (`%s`, `%1$d`, `%(name)s`).
+
 ## Rules
 
-| Rule                       | Severity | Fixable | What it catches                                                                                                                                                                                                                                                   |
-| -------------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bidi/stray-controls`      | error    | yes     | Broken or redundant invisible characters: bidi overrides, embeddings and isolates that are never closed or close nothing, marks (LRM, RLM, ALM) the next letter already makes redundant, zero-width spaces and byte order marks                                   |
-| `bidi/unisolated-ltr`      | warning  | no      | Left-to-right text that right-to-left display reorders: symbols attached to a Latin word (`@user`, `.NET`, `C++`), and phone numbers or other digit groups separated by spaces (`050 123 4567`, `+966`). Wrap them in a left-to-right isolate (U+2066 ... U+2069) |
-| `chars/lookalikes`         | error    | yes     | Persian and Urdu look-alike letters: `ک` for `ك`, `ی` for `ي`, `ہ` `ھ` for `ه`, `ۃ` for `ة`                                                                                                                                                                       |
-| `chars/presentation-forms` | error    | yes     | Presentation forms (positional glyphs from U+FB50-U+FDFF and U+FE70-U+FEFC) left by reshaping tools; the fix restores the regular letters                                                                                                                         |
-| `chars/repeated-spaces`    | warning  | yes     | Two or more spaces between words; spaces at the start or end of a line are left alone                                                                                                                                                                             |
-| `chars/stray-tatweel`      | warning  | yes     | Tatweel (`ـ`) that isn't stretching a letter: at the start of a word, after a space or digit, or after a letter that doesn't join forward                                                                                                                         |
-| `digits/mixed`             | warning  | yes     | Western (`0-9`) and Arabic-Indic (`٠-٩`) or Persian (`۰-۹`) digits mixed in one string                                                                                                                                                                            |
-| `punct/latin-in-arabic`    | error    | yes     | Latin `,` `;` `?` next to Arabic words; the fix uses `،` `؛` `؟` instead                                                                                                                                                                                          |
-| `punct/spacing`            | warning  | yes     | A space before `،` `؛` `؟` `!` `:` `.`, or no space between them and the next Arabic word                                                                                                                                                                         |
+| Rule                       | Severity | Fixable | What it catches                                                                                                                                                                                                                                                                         |
+| -------------------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bidi/stray-controls`      | error    | yes     | Broken or redundant invisible characters: bidi overrides, embeddings and isolates that are never closed or close nothing, marks (LRM, RLM, ALM) the next letter already makes redundant, zero-width spaces and byte order marks                                                         |
+| `bidi/unisolated-ltr`      | warning  | no      | Left-to-right text that right-to-left display reorders: symbols attached to a Latin word (`@user`, `.NET`, `C++`), and phone numbers or other digit groups separated by spaces (`050 123 4567`, `+966`). Wrap them in a left-to-right isolate (U+2066 ... U+2069)                       |
+| `chars/lookalikes`         | error    | yes     | Persian and Urdu look-alike letters: `ک` for `ك`, `ی` for `ي`, `ہ` `ھ` for `ه`, `ۃ` for `ة`                                                                                                                                                                                             |
+| `chars/presentation-forms` | error    | yes     | Presentation forms (positional glyphs from U+FB50-U+FDFF and U+FE70-U+FEFC) left by reshaping tools; the fix restores the regular letters                                                                                                                                               |
+| `chars/repeated-spaces`    | warning  | yes     | Two or more spaces between words; spaces at the start or end of a line are left alone                                                                                                                                                                                                   |
+| `chars/stray-tatweel`      | warning  | yes     | Tatweel (`ـ`) that isn't stretching a letter: at the start of a word, after a space or digit, or after a letter that doesn't join forward                                                                                                                                               |
+| `digits/mixed`             | warning  | yes     | Western (`0-9`) and Arabic-Indic (`٠-٩`) or Persian (`۰-۹`) digits mixed in one string                                                                                                                                                                                                  |
+| `i18n/placeholders`        | error    | no      | Placeholders that differ from the source text of the same key: missing, added, renamed or translated (`{{name}}` becoming `{{الاسم}}`); `%s` must appear as often as in the source. Needs a source file, see [Translations](https://github.com/Mohammadabouali-svg/arlint#translations) |
+| `punct/latin-in-arabic`    | error    | yes     | Latin `,` `;` `?` next to Arabic words; the fix uses `،` `؛` `؟` instead                                                                                                                                                                                                                |
+| `punct/spacing`            | warning  | yes     | A space before `،` `؛` `؟` `!` `:` `.`, or no space between them and the next Arabic word                                                                                                                                                                                               |
 
 Rules only look at text that contains Arabic script, and never touch number separators (`1,000`), URLs, email addresses, placeholders (`{name}`, `{{name}}`, `%s`, ICU argument syntax), HTML tags and entities, or code spans. `punct/latin-in-arabic` also leaves punctuation between two Latin words alone. `punct/spacing` leaves indentation, ellipses (`...`), decimals (`.5`), emoticons (`:)`) and abbreviations (`أ.د`) alone. `digits/mixed` converts numbers to the digit system most of the string uses (Persian digits become Arabic-Indic), reports a tie without a fix, and skips digits inside Latin words such as `MP3` or `v2.0`. `chars/lookalikes` only reports a Persian `ی` at the end of a word, since it could stand for `ي` or `ى`, and skips text that uses letters Arabic doesn't have (`پ` `چ` `ژ` `گ` and Urdu letters), because that text is Persian or Urdu. `chars/presentation-forms` keeps ornate parentheses (`﴾ ﴿`), honorifics such as `ﷺ`, the basmala `﷽` and the rial sign `﷼`, which people use on purpose. `bidi/stray-controls` only removes characters that change neither the text nor how it is displayed; overrides and unbalanced controls are reported for you to fix, and zero-width joiners and non-joiners are left alone. `bidi/unisolated-ltr` assumes the text is shown right to left, skips text that is already isolated, and ignores brackets, quotes and sentence punctuation after a word. `chars/stray-tatweel` keeps decorative tatweel between joining letters (`كـتاب`), abbreviations such as `هـ`, and tatweel that carries a diacritic.
 

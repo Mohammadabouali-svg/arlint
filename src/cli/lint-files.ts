@@ -32,7 +32,12 @@ export const SEGMENTERS: Readonly<Record<FileFormat, (source: string) => Segment
  * Reads and lints one file; with `fix`, applies the safe fixes and writes the file when it
  * changed. Parse errors become a `FileError` instead of throwing.
  */
-export function lintFile(file: DiscoveredFile, rules: readonly Rule[], fix = false): FileResult {
+export function lintFile(
+    file: DiscoveredFile,
+    rules: readonly Rule[],
+    fix = false,
+    sources?: ReadonlyMap<string, string>
+): FileResult {
     let source: string;
     try {
         source = readFileSync(file.absolutePath, 'utf8');
@@ -42,10 +47,11 @@ export function lintFile(file: DiscoveredFile, rules: readonly Rule[], fix = fal
     }
     const segments = SEGMENTERS[file.format];
     try {
-        const findings = lint(source, { rules, segments: segments(source) });
+        const options = { rules, ...(sources ? { sources } : {}) };
+        const findings = lint(source, { ...options, segments: segments(source) });
         if (!fix || !findings.some((finding) => finding.fix)) return { path: file.path, findings };
 
-        const result = fixText(source, { rules, segments });
+        const result = fixText(source, { ...options, segments });
         if (result.output !== source) writeFile(file, result.output);
         return {
             path: file.path,

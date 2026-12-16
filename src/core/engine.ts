@@ -1,12 +1,17 @@
 import { hasArabic } from './arabic.ts';
 import { applyEdits } from './fix.ts';
 import { createLocator } from './position.ts';
-import type { Finding, Rule, Segment } from './types.ts';
+import type { Finding, Rule, RuleContext, Segment } from './types.ts';
 
 export interface LintOptions {
     readonly rules: readonly Rule[];
     /** The parts of the source to check. Defaults to the whole source as one segment. */
     readonly segments?: readonly Segment[];
+    /**
+     * Source-language texts by key path, such as the strings of `en.json` next to `ar.json`.
+     * Rules that compare a translation with its source use them.
+     */
+    readonly sources?: ReadonlyMap<string, string>;
 }
 
 export interface FixOptions {
@@ -18,6 +23,8 @@ export interface FixOptions {
     readonly segments?: (source: string) => readonly Segment[];
     /** Upper bound on fix passes; each pass applies the edits that didn't overlap. */
     readonly maxPasses?: number;
+    /** Source-language texts by key path; see `LintOptions.sources`. */
+    readonly sources?: ReadonlyMap<string, string>;
 }
 
 export interface FixTextResult {
@@ -27,21 +34,38 @@ export interface FixTextResult {
     readonly passes: number;
 }
 
-/** Runs the rules over every segment that contains Arabic script and returns sorted findings. */
+/**
+ * Runs the rules over every segment that contains Arabic script (and, for translation rules,
+ * every segment with a source text) and returns sorted findings.
+ */
 export function lint(source: string, options: LintOptions): Finding[] {
     const segments = options.segments ?? [{ start: 0, end: source.length }];
     const locate = createLocator(source);
     const findings: Finding[] = [];
+    const keys: ReadonlySet<string> = new Set(
+        segments.flatMap((segment) => (segment.path === undefined ? [] : [segment.path]))
+    );
+    const sourceKeys: ReadonlySet<string> = new Set(options.sources?.keys());
 
     for (const segment of segments) {
-        const { decoded } = segment;
+        const { decoded, path } = segment;
         const text = decoded ? decoded.text : source.slice(segment.start, segment.end);
-        if (!hasArabic(text)) continue;
+        const arabic = hasArabic(text);
+        const sourceText = path === undefined ? undefined : options.sources?.get(path);
+        if (!arabic && sourceText === undefined) continue;
+        const context: RuleContext = {
+            text,
+            keys,
+            sourceKeys,
+            ...(path === undefined ? {} : { path }),
+            ...(sourceText === undefined ? {} : { source: sourceText }),
+        };
         const toSource = (index: number): number =>
             decoded ? (decoded.offsets[index] ?? segment.end) : segment.start + index;
 
         for (const rule of options.rules) {
-            for (const report of rule.check({ text })) {
+            if (rule.scope === 'translation' ? sourceText === undefined : !arabic) continue;
+            for (const report of rule.check(context)) {
                 const start = toSource(report.start);
                 const end = toSource(report.end);
                 const { line, column } = locate(start);
@@ -57,7 +81,7 @@ export function lint(source: string, options: LintOptions): Finding[] {
                     column,
                     endLine,
                     endColumn,
-                    ...(segment.path === undefined ? {} : { path: segment.path }),
+                    ...(path === undefined ? {} : { path }),
                     ...(fix
                         ? {
                               fix: {
@@ -94,6 +118,7 @@ export function fixText(source: string, options: FixOptions): FixTextResult {
         lint(output, {
             rules: options.rules,
             ...(options.segments ? { segments: options.segments(output) } : {}),
+            ...(options.sources ? { sources: options.sources } : {}),
         });
 
     while (passes < maxPasses) {

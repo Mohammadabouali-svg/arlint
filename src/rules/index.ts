@@ -6,6 +6,7 @@ import { presentationForms } from './chars-presentation-forms.ts';
 import { repeatedSpaces } from './chars-repeated-spaces.ts';
 import { strayTatweel } from './chars-stray-tatweel.ts';
 import { mixedDigits } from './digits-mixed.ts';
+import { placeholderDrift } from './i18n-placeholders.ts';
 import { latinPunctuationInArabic } from './punct-latin-in-arabic.ts';
 import { punctuationSpacing } from './punct-spacing.ts';
 
@@ -13,6 +14,7 @@ export {
     latinPunctuationInArabic,
     lookalikeLetters,
     mixedDigits,
+    placeholderDrift,
     presentationForms,
     punctuationSpacing,
     repeatedSpaces,
@@ -30,6 +32,7 @@ export const allRules: readonly Rule[] = [
     repeatedSpaces,
     strayTatweel,
     mixedDigits,
+    placeholderDrift,
     latinPunctuationInArabic,
     punctuationSpacing,
 ];

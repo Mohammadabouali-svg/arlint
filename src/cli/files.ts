@@ -17,9 +17,9 @@ const BACKSLASH = String.fromCharCode(92);
 const REGEX_SPECIALS = new Set(['.', '+', '^', '$', '(', ')', '|', '[', ']', BACKSLASH]);
 
 // `ar`, `ar-SA`, `ar_EG`, `ar-Arab-EG`: a locale name for Arabic.
-const ARABIC_LOCALE = /^ar(?:[-_][a-z\d]+)*$/i;
+export const ARABIC_LOCALE: RegExp = /^ar(?:[-_][a-z\d]+)*$/i;
 // `messages.ar`, `README.ar-SA`: an Arabic variant of another file.
-const ARABIC_SUFFIX = /\.ar(?:[-_][a-z\d]+)*$/i;
+export const ARABIC_SUFFIX: RegExp = /\.ar(?:[-_][a-z\d]+)*$/i;
 
 export interface DiscoveredFile {
     /** Path relative to the working directory, with `/` separators. */

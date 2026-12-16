@@ -1,6 +1,11 @@
 import { createLocator } from '../core/position.ts';
 import type { DecodedText, Segment } from '../core/types.ts';
 
+/** A JSON string value; its `path` is always set (`''` for a top-level string). */
+export interface JsonSegment extends Segment {
+    readonly path: string;
+}
+
 /** A JSON file that can't be parsed. `offset`, `line` and `column` point at the problem. */
 export class JsonSyntaxError extends Error {
     readonly offset: number;
@@ -52,8 +57,8 @@ export function encodeJsonString(text: string): string {
  * source, so findings and fixes land on the right characters; strings with escapes carry
  * their decoded text. Throws `JsonSyntaxError` for invalid JSON.
  */
-export function jsonSegments(source: string): Segment[] {
-    const segments: Segment[] = [];
+export function jsonSegments(source: string): JsonSegment[] {
+    const segments: JsonSegment[] = [];
     let pos = source.charCodeAt(0) === 0xfeff ? 1 : 0;
 
     const fail = (problem: string): never => {

@@ -16,6 +16,7 @@ describe('punct/spacing', () => {
             'chars/repeated-spaces',
             'chars/stray-tatweel',
             'digits/mixed',
+            'i18n/placeholders',
             'punct/latin-in-arabic',
             'punct/spacing',
         ]);

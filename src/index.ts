@@ -6,8 +6,11 @@ export { applyEdits } from './core/fix.ts';
 export type { FixResult } from './core/fix.ts';
 export { createLocator } from './core/position.ts';
 export type { Position } from './core/position.ts';
+export { findPlaceholders } from './core/placeholders.ts';
+export type { Placeholder } from './core/placeholders.ts';
 export { protectedMask } from './core/protected.ts';
 export { JsonSyntaxError, encodeJsonString, jsonSegments } from './formats/json.ts';
+export type { JsonSegment } from './formats/json.ts';
 export { markdownSegments } from './formats/markdown.ts';
 export {
     allRules,
@@ -15,6 +18,7 @@ export {
     latinPunctuationInArabic,
     lookalikeLetters,
     mixedDigits,
+    placeholderDrift,
     presentationForms,
     punctuationSpacing,
     repeatedSpaces,

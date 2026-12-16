@@ -33,11 +33,14 @@ Config (arlint.config.json):
   {
     "rules": { "punct/spacing": "off", "digits/mixed": "error" },
     "files": ["locales/ar/**/*.json", "docs/**/*.ar.md"],
-    "ignore": ["**/generated/**"]
+    "ignore": ["**/generated/**"],
+    "sourceLocale": "en"
   }
   "rules" sets a rule to "error", "warning" or "off"; "files" replaces the default search
   when no files are named; "ignore" skips matching paths. Globs are relative to the
-  current folder.
+  current folder. i18n rules compare Arabic JSON files with the "sourceLocale" file
+  next to them (default "en"): locales/ar/x.json with locales/en/x.json, ar.json with
+  en.json.
 
 Exit codes: 0 no errors, 1 errors found, 2 arlint failed (bad arguments, missing files).
 Docs: https://github.com/Mohammadabouali-svg/arlint#readme

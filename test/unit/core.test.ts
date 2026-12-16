@@ -219,3 +219,56 @@ describe('fixText', () => {
         expect(fixText('م', { rules: [growing], maxPasses: 3 }).passes).toBe(3);
     });
 });
+
+describe('lint with source texts', () => {
+    const seen: string[] = [];
+    const translationRule: Rule = {
+        id: 'test/translation',
+        description: 'Records what it sees',
+        severity: 'warning',
+        fixable: false,
+        scope: 'translation',
+        check: ({ text, path, source, keys, sourceKeys }) => {
+            seen.push(
+                `${path ?? ''}|${text}|${source ?? ''}|${[...keys].join()}|${[...sourceKeys].join()}`
+            );
+            return [];
+        },
+    };
+    const source = 'Save مرحبا Other';
+    const segments = [
+        { start: 0, end: 4, path: 'a' },
+        { start: 5, end: 10, path: 'b' },
+        { start: 11, end: 16, path: 'c' },
+    ];
+
+    it('runs translation rules on every segment with a source text, Arabic or not', () => {
+        seen.length = 0;
+        lint(source, {
+            rules: [translationRule],
+            segments,
+            sources: new Map([
+                ['a', 'Save'],
+                ['b', 'Hello'],
+            ]),
+        });
+        expect(seen).toEqual(['a|Save|Save|a,b,c|a,b', 'b|مرحبا|Hello|a,b,c|a,b']);
+    });
+
+    it('passes source texts through fixText', () => {
+        seen.length = 0;
+        fixText(source, {
+            rules: [translationRule],
+            segments: () => segments,
+            sources: new Map([['a', 'Save']]),
+        });
+        // One lint for the fix pass, one for the findings left.
+        expect(seen).toEqual(['a|Save|Save|a,b,c|a', 'a|Save|Save|a,b,c|a']);
+    });
+
+    it('runs Arabic rules without a source text and translation rules only with one', () => {
+        seen.length = 0;
+        expect(lint(source, { rules: [translationRule, commaRule], segments })).toEqual([]);
+        expect(seen).toEqual([]);
+    });
+});

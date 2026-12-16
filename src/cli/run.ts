@@ -6,6 +6,7 @@ import { helpText } from './help.ts';
 import { CliError, ExitCode, errorMessage, processIO, type CliIO } from './io.ts';
 import { lintFile } from './lint-files.ts';
 import { REPORTERS, type Reporter } from './reporters/index.ts';
+import { loadSources } from './sources.ts';
 import { createStyle, supportsColor } from './style.ts';
 import { plural, summarize } from './summary.ts';
 
@@ -88,7 +89,14 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
             return ExitCode.Ok;
         }
 
-        const results = files.map((file) => lintFile(file, config.rules, options.fix));
+        const results = files.map((file) =>
+            lintFile(
+                file,
+                config.rules,
+                options.fix,
+                loadSources(file, io.cwd, config.sourceLocale)
+            )
+        );
         io.stdout.write(options.reporter(results, context));
         if (options.fix) {
             const fixed = results.reduce((sum, result) => sum + (result.fixed ?? 0), 0);

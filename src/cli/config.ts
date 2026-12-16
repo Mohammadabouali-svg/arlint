@@ -9,7 +9,11 @@ import { CliError, errorMessage } from './io.ts';
 export const CONFIG_FILE = 'arlint.config.json';
 
 const SETTINGS: ReadonlySet<unknown> = new Set<Severity | 'off'>(['error', 'warning', 'off']);
-const KEYS = new Set(['$schema', 'rules', 'files', 'ignore']);
+const KEYS = new Set(['$schema', 'rules', 'files', 'ignore', 'sourceLocale']);
+const LOCALE = /^[a-z]{2,3}(?:[-_][a-z\d]+)*$/i;
+
+/** The locale whose files hold the source texts, unless the config sets `sourceLocale`. */
+export const DEFAULT_SOURCE_LOCALE = 'en';
 
 export interface Config {
     /** The rules to run, with their configured severity. */
@@ -18,6 +22,8 @@ export interface Config {
     readonly files?: readonly string[];
     /** Paths to skip, as globs relative to the working directory. */
     readonly ignore: readonly RegExp[];
+    /** The locale of the source texts that translations are compared with, such as `en`. */
+    readonly sourceLocale: string;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -62,7 +68,13 @@ export function parseConfig(value: unknown, file: string): Config {
     const files =
         value['files'] === undefined ? undefined : stringList(value['files'], 'files', file);
     const ignore = stringList(value['ignore'] ?? [], 'ignore', file).map(globToRegExp);
-    return { rules, ignore, ...(files ? { files } : {}) };
+    const sourceLocale = value['sourceLocale'] ?? DEFAULT_SOURCE_LOCALE;
+    if (typeof sourceLocale !== 'string' || !LOCALE.test(sourceLocale)) {
+        throw new CliError(
+            `Invalid config "${file}": "sourceLocale" must be a locale such as "en" or "en-US".`
+        );
+    }
+    return { rules, ignore, sourceLocale, ...(files ? { files } : {}) };
 }
 
 /**
@@ -75,7 +87,9 @@ export function loadConfig(cwd: string, path?: string): Config {
     try {
         text = readFileSync(resolve(cwd, file), 'utf8');
     } catch (error) {
-        if (path === undefined) return { rules: allRules, ignore: [] };
+        if (path === undefined) {
+            return { rules: allRules, ignore: [], sourceLocale: DEFAULT_SOURCE_LOCALE };
+        }
         throw new CliError(`Can't read config "${file}": ${errorMessage(error)}`);
     }
     try {

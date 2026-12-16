@@ -43,6 +43,14 @@ export interface RuleReport {
 /** What a rule sees: the text of one segment that contains Arabic script. */
 export interface RuleContext {
     readonly text: string;
+    /** The segment's key path, such as `home.title`. */
+    readonly path?: string;
+    /** The source-language text for the same key path, such as its English text. */
+    readonly source?: string;
+    /** Every key path in the file being linted. */
+    readonly keys: ReadonlySet<string>;
+    /** Every key path in the source-language file; empty without one. */
+    readonly sourceKeys: ReadonlySet<string>;
 }
 
 export interface Rule {
@@ -52,6 +60,11 @@ export interface Rule {
     readonly severity: Severity;
     /** Whether the rule can attach fixes to its reports. */
     readonly fixable: boolean;
+    /**
+     * Which segments the rule sees. `arabic` (the default): segments that contain Arabic
+     * script. `translation`: every segment that has a source-language text, Arabic or not.
+     */
+    readonly scope?: 'arabic' | 'translation';
     check(context: RuleContext): readonly RuleReport[];
 }
 
