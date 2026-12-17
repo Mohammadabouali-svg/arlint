@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.7.0...v0.8.0) (2026-12-17)
+
+### Features
+
+* suppress problems with config overrides and Markdown comments ([43bc623](https://github.com/Mohammadabouali-svg/arlint/commit/43bc62308c87d260253b7d16c4b1b976e01995d8)), closes [#9](https://github.com/Mohammadabouali-svg/arlint/issues/9)
+
 ## [0.7.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.6...v0.7.0) (2026-12-17)
 
 ### Features
