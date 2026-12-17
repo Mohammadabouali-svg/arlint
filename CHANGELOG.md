@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.3](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.2...v0.6.3) (2026-12-17)
+
+### Bug Fixes
+
+* protect Markdown code and syntax from rules and fixes ([b1419c7](https://github.com/Mohammadabouali-svg/arlint/commit/b1419c7a8dcb1dc008cd0717c83ff7ef657f1b4b)), closes [#3](https://github.com/Mohammadabouali-svg/arlint/issues/3)
+
 ## [0.6.2](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.1...v0.6.2) (2026-12-17)
 
 ### Bug Fixes
