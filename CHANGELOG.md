@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.2](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.1...v0.6.2) (2026-12-17)
+
+### Bug Fixes
+
+* keep autofixes from changing text in three cases ([e2c5c57](https://github.com/Mohammadabouali-svg/arlint/commit/e2c5c572fa776b32a0417866aebe4ff14cca7221)), closes [#4](https://github.com/Mohammadabouali-svg/arlint/issues/4)
+
 ## [0.6.1](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.0...v0.6.1) (2026-12-16)
 
 ## [0.6.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.5.0...v0.6.0) (2026-12-16)
