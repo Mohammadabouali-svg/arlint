@@ -88,7 +88,29 @@ npm pkg set scripts.lint:arabic="arlint"
 }
 ```
 
-A rule is `"error"`, `"warning"` or `"off"`. Unknown keys and rule ids are errors. In GitHub Actions, upload SARIF to show findings in pull requests:
+A rule is `"error"`, `"warning"` or `"off"`. Unknown keys and rule ids are errors.
+
+### Silencing a false positive
+
+Silence the one place, never the rule for the whole project. Prefer, in this order:
+
+1. A scoped override in `arlint.config.json`, matched by file globs and JSON key paths (`*` is one segment, `**` any depth); later entries win:
+
+   ```json
+   {
+     "overrides": [
+       {
+         "files": ["**/languages.ar.json"],
+         "keys": ["lang.*"],
+         "rules": { "chars/lookalikes": "off" }
+       }
+     ]
+   }
+   ```
+
+2. In Markdown, a comment right above the line: `<!-- arlint-disable-next-line chars/lookalikes -->`, or `<!-- arlint-disable punct/spacing -->` ... `<!-- arlint-enable punct/spacing -->` around a quotation. Always name the rules.
+
+Turn a rule `"off"` at the top level only when the user doesn't want that check at all. Suppressed problems are counted in the summary, and `--fix` never changes them. Remove a comment arlint reports as `unused-disable`. In GitHub Actions, upload SARIF to show findings in pull requests:
 
 ```yaml
 - run: npx arlint --format sarif > arlint.sarif

@@ -2,6 +2,7 @@ import type { Rule } from '../../core/types.ts';
 import { allRules } from '../../rules/index.ts';
 import { VERSION } from '../../version.ts';
 import type { FileResult } from '../lint-files.ts';
+import { UNUSED_DISABLE } from '../suppress.ts';
 
 const REPOSITORY = 'https://github.com/Mohammadabouali-svg/arlint';
 
@@ -10,6 +11,13 @@ const PARSE_ERROR = {
     id: 'parse-error',
     description: 'The file could not be parsed.',
     severity: 'error',
+} as const;
+
+/** Reported for `arlint-disable` comments that suppress nothing or name unknown rules. */
+const UNUSED_DISABLE_RULE = {
+    id: UNUSED_DISABLE,
+    description: 'An arlint-disable comment suppresses nothing or names an unknown rule.',
+    severity: 'warning',
 } as const;
 
 interface Region {
@@ -52,7 +60,7 @@ export function sarifReport(
     results: readonly FileResult[],
     rules: readonly Pick<Rule, 'id' | 'description' | 'severity'>[] = allRules
 ): string {
-    const descriptors = [...rules, PARSE_ERROR];
+    const descriptors = [...rules, UNUSED_DISABLE_RULE, PARSE_ERROR];
     const indexOf = new Map(descriptors.map((rule, index) => [rule.id, index]));
     const parseErrorIndex = descriptors.length - 1;
 

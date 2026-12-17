@@ -24,7 +24,14 @@ describe('arlint --format json', () => {
         expect(result.stderr).toBe('');
         expect(JSON.parse(result.stdout)).toEqual({
             version: VERSION,
-            summary: { files: 3, errors: 2, warnings: 0, fixableErrors: 1, fixableWarnings: 0 },
+            summary: {
+                files: 3,
+                errors: 2,
+                warnings: 0,
+                fixableErrors: 1,
+                fixableWarnings: 0,
+                suppressed: 0,
+            },
             files: [
                 {
                     path: 'ar-EG.json',
@@ -157,6 +164,7 @@ describe('arlint --format sarif', () => {
         expect(run.results[0]).not.toHaveProperty('ruleIndex');
         expect(run.results[0].locations[0]).not.toHaveProperty('logicalLocations');
         expect(run.tool.driver.rules.map((rule: { id: string }) => rule.id)).toEqual([
+            'unused-disable',
             'parse-error',
         ]);
     });

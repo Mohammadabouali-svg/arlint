@@ -72,7 +72,7 @@ src/
   core/        the rule engine, protected spans, placeholders and text helpers
   rules/       one file per rule, registered in src/rules/index.ts
   formats/     JSON and Markdown parsers that turn a file into segments with offsets
-  cli/         run(argv, io), file discovery, source-locale files, config, reporters
+  cli/         run(argv, io), file discovery, source-locale files, config, suppressions, reporters
   index.ts     the public library API
 test/
   unit/        rules and pure functions

@@ -64,14 +64,50 @@ Put an `arlint.config.json` in the folder you run arlint from, or pass another f
 }
 ```
 
-| Key            | What it does                                                                        |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `rules`        | Sets a rule to `"error"`, `"warning"` or `"off"`                                    |
-| `files`        | Files, folders or globs to check when none are named on the command line            |
-| `ignore`       | Globs for paths to skip                                                             |
-| `sourceLocale` | The locale of the source texts that translations are compared with (default `"en"`) |
+| Key            | What it does                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `rules`        | Sets a rule to `"error"`, `"warning"` or `"off"`                                                                                     |
+| `files`        | Files, folders or globs to check when none are named on the command line                                                             |
+| `ignore`       | Globs for paths to skip                                                                                                              |
+| `sourceLocale` | The locale of the source texts that translations are compared with (default `"en"`)                                                  |
+| `overrides`    | Rule settings for some files or keys; see [Suppressing problems](https://github.com/Mohammadabouali-svg/arlint#suppressing-problems) |
 
 Globs are relative to the folder you run arlint from. Unknown keys and rule ids are errors, so a typo doesn't silently do nothing.
+
+### Suppressing problems
+
+Some text is right as it is: native language names in a language picker, a quotation in its original spelling, a legal text that must stay verbatim. Instead of turning a rule off for the whole project, turn it off where it doesn't apply. `overrides` in `arlint.config.json` change rule settings for matching files (`files`, globs) and JSON strings (`keys`, key paths where `*` matches one segment and `**` any depth, so `lang.*` matches `lang.fa` and `items.*` matches `items[0]`). Each entry needs `files` or `keys`, and later entries win:
+
+```json
+{
+  "overrides": [
+    {
+      "files": ["**/languages.ar.json"],
+      "keys": ["lang.*"],
+      "rules": { "chars/lookalikes": "off" }
+    },
+    {
+      "files": ["docs/legal/**"],
+      "rules": { "punct/spacing": "off", "chars/repeated-spaces": "off" }
+    }
+  ]
+}
+```
+
+An override can also change a severity, or turn on for some files a rule that is off at the top level. In Markdown, HTML comments work too. Without rule ids they apply to every rule:
+
+```md
+<!-- arlint-disable-next-line chars/lookalikes -->
+
+اسم اللغة: فارسی
+
+<!-- arlint-disable punct/latin-in-arabic -->
+
+...a quotation in its original spelling...
+<!-- arlint-enable punct/latin-in-arabic -->
+```
+
+Suppressed problems are left out of the report, counted in its summary (`summary.suppressed` in JSON), and never changed by `--fix`. A comment that suppresses nothing, or names an unknown rule, is reported as an `unused-disable` warning so stale comments don't pile up. Comments inside code blocks don't count.
 
 ## Translations
 

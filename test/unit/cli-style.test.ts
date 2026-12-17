@@ -56,7 +56,14 @@ describe('summarize', () => {
                 },
                 { path: 'b', findings: [], error: { message: 'bad', line: 1, column: 1 } },
             ])
-        ).toEqual({ files: 2, errors: 3, warnings: 2, fixableErrors: 1, fixableWarnings: 1 });
+        ).toEqual({
+            files: 2,
+            errors: 3,
+            warnings: 2,
+            fixableErrors: 1,
+            fixableWarnings: 1,
+            suppressed: 0,
+        });
     });
 });
 

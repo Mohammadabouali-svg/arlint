@@ -11,6 +11,8 @@ export interface Summary {
     readonly warnings: number;
     readonly fixableErrors: number;
     readonly fixableWarnings: number;
+    /** Problems that config overrides or `arlint-disable` comments suppressed. */
+    readonly suppressed: number;
 }
 
 /** Counts problems across files. A file that couldn't be parsed counts as one error. */
@@ -19,7 +21,9 @@ export function summarize(results: readonly FileResult[]): Summary {
     let warnings = 0;
     let fixableErrors = 0;
     let fixableWarnings = 0;
+    let suppressed = 0;
     for (const result of results) {
+        suppressed += result.suppressed ?? 0;
         if (result.error) errors++;
         for (const finding of result.findings) {
             const fixable = finding.fix !== undefined;
@@ -32,5 +36,12 @@ export function summarize(results: readonly FileResult[]): Summary {
             }
         }
     }
-    return { files: results.length, errors, warnings, fixableErrors, fixableWarnings };
+    return {
+        files: results.length,
+        errors,
+        warnings,
+        fixableErrors,
+        fixableWarnings,
+        suppressed,
+    };
 }

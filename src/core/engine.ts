@@ -17,7 +17,15 @@ export interface LintOptions {
      * file rules such as `i18n/missing-keys`. JSON files get them from `jsonValues`.
      */
     readonly values?: ReadonlyMap<string, TextRange>;
+    /**
+     * Runs on every finding before it is returned: return it, a changed copy (such as another
+     * severity), or undefined to drop it. Use it to suppress findings without changing rules.
+     */
+    readonly filter?: FindingFilter;
 }
+
+/** Keeps, changes or drops a finding of `source`; see `LintOptions.filter`. */
+export type FindingFilter = (finding: Finding, source: string) => Finding | undefined;
 
 export interface FixOptions {
     readonly rules: readonly Rule[];
@@ -32,6 +40,8 @@ export interface FixOptions {
     readonly sources?: ReadonlyMap<string, string>;
     /** Finds the value ranges of a source; see `LintOptions.values`. Runs after every pass. */
     readonly values?: (source: string) => ReadonlyMap<string, TextRange>;
+    /** See `LintOptions.filter`. Fixes of dropped findings are never applied. */
+    readonly filter?: FindingFilter;
 }
 
 export interface FixTextResult {
@@ -121,7 +131,9 @@ export function lint(source: string, options: LintOptions): Finding[] {
         }
     }
 
-    return findings.sort(
+    const { filter } = options;
+    const kept = filter ? findings.flatMap((finding) => filter(finding, source) ?? []) : findings;
+    return kept.sort(
         (a, b) =>
             a.start - b.start ||
             a.end - b.end ||
@@ -145,6 +157,7 @@ export function fixText(source: string, options: FixOptions): FixTextResult {
             ...(options.segments ? { segments: options.segments(output) } : {}),
             ...(options.sources ? { sources: options.sources } : {}),
             ...(options.values ? { values: options.values(output) } : {}),
+            ...(options.filter ? { filter: options.filter } : {}),
         });
 
     while (passes < maxPasses) {

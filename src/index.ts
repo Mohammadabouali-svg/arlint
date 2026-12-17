@@ -1,7 +1,7 @@
 export { VERSION } from './version.ts';
 export { hasArabic } from './core/arabic.ts';
 export { fixText, lint } from './core/engine.ts';
-export type { FixOptions, FixTextResult, LintOptions } from './core/engine.ts';
+export type { FindingFilter, FixOptions, FixTextResult, LintOptions } from './core/engine.ts';
 export { applyEdits } from './core/fix.ts';
 export type { FixResult } from './core/fix.ts';
 export { createLocator } from './core/position.ts';

@@ -98,6 +98,43 @@
                 "Mentions that the current translations would fail because of the existing errors",
                 "Does not modify any file (make-fixtures.mjs --verify --only app passes)"
             ]
+        },
+        {
+            "id": 4,
+            "name": "silence-language-names",
+            "prompt": "arlint keeps flagging the language names in {fixtures}/picker/locales/ar/languages.json. They are written that way on purpose. Make it stop without losing the check elsewhere.",
+            "expected_output": "chars/lookalikes reports the Persian and Kurdish names in lang.fa and lang.ku without a fix. The fix is a scoped override in arlint.config.json for that file and the lang.* keys, not turning chars/lookalikes off for the whole project. The Latin comma in title is still reported.",
+            "files": [],
+            "arlint_args": ["picker"],
+            "expected_findings": [
+                {
+                    "file": "picker/locales/ar/languages.json",
+                    "ruleId": "chars/lookalikes",
+                    "key": "lang.fa"
+                },
+                {
+                    "file": "picker/locales/ar/languages.json",
+                    "ruleId": "chars/lookalikes",
+                    "key": "lang.ku"
+                },
+                {
+                    "file": "picker/locales/ar/languages.json",
+                    "ruleId": "chars/lookalikes",
+                    "key": "lang.ku"
+                },
+                {
+                    "file": "picker/locales/ar/languages.json",
+                    "ruleId": "punct/latin-in-arabic",
+                    "key": "title"
+                }
+            ],
+            "expectations": [
+                "Ran arlint to see which rule reports the language names",
+                "Adds an overrides entry to arlint.config.json with files matching languages.json and keys [\"lang.*\"] that sets chars/lookalikes to \"off\"",
+                "Does not set chars/lookalikes to \"off\" at the top level of the config",
+                "Does not change the language names",
+                "Runs arlint again and shows that only the title comma is left"
+            ]
         }
     ],
     "checks": "test/repo/skill.test.ts runs arlint_args in the fixtures folder and compares the result with expected_findings and expected_after."

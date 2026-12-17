@@ -1,13 +1,14 @@
 import { parseArgs } from 'node:util';
 import { VERSION } from '../version.ts';
-import { loadConfig } from './config.ts';
-import type { Rule } from '../core/types.ts';
+import { allRules } from '../rules/index.ts';
+import { loadConfig, type Config } from './config.ts';
 import { discoverFiles, type DiscoveredFile } from './files.ts';
 import { helpText } from './help.ts';
 import { CliError, ExitCode, errorMessage, processIO, type CliIO } from './io.ts';
 import { lintFile, type FileResult } from './lint-files.ts';
 import { REPORTERS, type Reporter } from './reporters/index.ts';
 import { loadSources } from './sources.ts';
+import { createSuppressor } from './suppress.ts';
 import { createStyle, supportsColor } from './style.ts';
 import { plural, summarize } from './summary.ts';
 
@@ -62,15 +63,22 @@ function parseOptions(argv: readonly string[]): Options {
  */
 function lintAll(
     files: readonly DiscoveredFile[],
-    rules: readonly Rule[],
+    config: Config,
     fix: boolean,
-    cwd: string,
-    locale: string
+    cwd: string
 ): FileResult[] {
+    const ruleIds = new Set(allRules.map((rule) => rule.id));
     const linted = new Set(files.map((file) => file.path));
     const sourceErrors = new Map<string, FileResult>();
     const results = files.map((file) => {
-        const sources = loadSources(file, cwd, locale);
+        const sources = loadSources(file, cwd, config.sourceLocale);
+        const suppressor = createSuppressor({
+            path: file.path,
+            format: file.format,
+            settings: config.settings,
+            overrides: config.overrides,
+            ruleIds,
+        });
         if (sources && 'error' in sources) {
             if (!linted.has(sources.path) && !sourceErrors.has(sources.path)) {
                 sourceErrors.set(sources.path, {
@@ -79,9 +87,9 @@ function lintAll(
                     error: sources.error,
                 });
             }
-            return lintFile(file, rules, fix);
+            return lintFile(file, config.rules, fix, undefined, suppressor);
         }
-        return lintFile(file, rules, fix, sources?.texts);
+        return lintFile(file, config.rules, fix, sources?.texts, suppressor);
     });
     return [...results, ...sourceErrors.values()].sort((a, b) =>
         a.path < b.path ? -1 : +(a.path > b.path)
@@ -123,7 +131,7 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
             return ExitCode.Ok;
         }
 
-        const results = lintAll(files, config.rules, options.fix, io.cwd, config.sourceLocale);
+        const results = lintAll(files, config, options.fix, io.cwd);
         io.stdout.write(options.reporter(results, context));
         if (options.fix) {
             const fixed = results.reduce((sum, result) => sum + (result.fixed ?? 0), 0);
