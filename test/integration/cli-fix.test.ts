@@ -51,6 +51,19 @@ describe('arlint --fix', () => {
         expect(result.stdout).toContain('zwsp.ar.md');
     });
 
+    it('leaves Kurdish and Persian language names as they are (issue #5)', async () => {
+        const content =
+            '{"lang": {"fa": "فارس\u06CC", "ku": "\u06A9ورد\u06CC", "ckb": "\u06A9ورد\u06CC\u06CC ناو\u06D5ند\u06CC", "ur": "اردو", "ar": "العربية"}, "city": "\u06BE\u06D5ول\u06CEر"}';
+        const dir = files({ 'languages.ar.json': content });
+        const result = await cli(['--fix'], { cwd: dir });
+        expect(read(dir, 'languages.ar.json')).toBe(content);
+        expect(result.stderr).toBe('Nothing to fix.\n');
+        expect(result.stdout).toContain('(lang.fa)');
+        expect(result.stdout).toContain('(lang.ku)');
+        expect(result.stdout).not.toContain('lang.ckb');
+        expect(result.stdout).not.toContain('city');
+    });
+
     it('reports what is left and exits by the remaining problems', async () => {
         const dir = files({ 'ar.json': '{"a": "من 1 إلى ٢, ثم"}', 'ar-EG.json': '{"a": "تم"}' });
         const result = await cli(['--fix'], { cwd: dir });

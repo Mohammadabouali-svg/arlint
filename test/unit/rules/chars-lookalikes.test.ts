@@ -24,7 +24,7 @@ describe('chars/lookalikes', () => {
     });
 
     it('reports a Persian kaf', () => {
-        expect(check(`${PERSIAN_KAF}تاب`)).toEqual([
+        expect(check(`${PERSIAN_KAF}تاب جديد`)).toEqual([
             {
                 ruleId: 'chars/lookalikes',
                 severity: 'error',
@@ -42,14 +42,14 @@ describe('chars/lookalikes', () => {
 
     it('fixes kaf, heh and teh marbuta forms', () => {
         expect(fix(`م${PERSIAN_KAF}تبة و${SWASH_KAF}تاب`)).toBe('مكتبة وكتاب');
-        expect(fix(`${HEH_GOAL}ذا ${HEH_DOACHASHMEE}و مدرس${TEH_MARBUTA_GOAL}`)).toBe(
-            'هذا هو مدرسة'
+        expect(fix(`${HEH_GOAL}ذا ${HEH_DOACHASHMEE}و مدرس${TEH_MARBUTA_GOAL} المدينة`)).toBe(
+            'هذا هو مدرسة المدينة'
         );
     });
 
     it('fixes a Persian yeh inside a word, past diacritics', () => {
-        expect(fix(`ب${PERSIAN_YEH}ت`)).toBe('بيت');
-        expect(fix(`ب${PERSIAN_YEH}\u064Eت`)).toBe('بي\u064Eت');
+        expect(fix(`ب${PERSIAN_YEH}ت كبير`)).toBe('بيت كبير');
+        expect(fix(`ب${PERSIAN_YEH}\u064Eت كبير`)).toBe('بي\u064Eت كبير');
     });
 
     it('reports a word-final Persian yeh without a fix', () => {
@@ -69,6 +69,45 @@ describe('chars/lookalikes', () => {
         expect(check(`${PERSIAN_KAF}تاب \u067Eدر`)).toEqual([]);
         expect(check(`${PERSIAN_KAF}\u06AFا\u0647`)).toEqual([]);
         expect(check(`${HEH_GOAL}\u06D2`)).toEqual([]);
+    });
+
+    it('leaves Kurdish text alone', () => {
+        // ە ێ ۆ ڕ ڵ: Sorani letters that Arabic doesn't use.
+        for (const letter of ['\u06D5', '\u06CE', '\u06C6', '\u0695', '\u06B5']) {
+            expect(check(`${PERSIAN_KAF}ورد${PERSIAN_YEH} كبير ${letter}`)).toEqual([]);
+        }
+        // کوردیی ناوەندی (Central Kurdish) and ھەولێر (Erbil).
+        expect(
+            check(`${PERSIAN_KAF}ورد${PERSIAN_YEH}${PERSIAN_YEH} ناو\u06D5ند${PERSIAN_YEH}`)
+        ).toEqual([]);
+        expect(check(`${HEH_DOACHASHMEE}\u06D5ول\u06CEر`)).toEqual([]);
+    });
+
+    it('still fixes Arabic text that writes veh in a loanword', () => {
+        expect(fix(`\u06A4يتامين ${PERSIAN_KAF}بير`)).toBe('\u06A4يتامين كبير');
+    });
+
+    it('reports words with nothing that shows they are Arabic without a fix', () => {
+        // فارسی and کوردی, as a language picker shows them.
+        const persian = check(`فارس${PERSIAN_YEH}`);
+        const kurdish = check(`${PERSIAN_KAF}ورد${PERSIAN_YEH}`);
+        expect(kurdish).toMatchObject([
+            {
+                start: 0,
+                message:
+                    'Persian kaf "\u06A9" (U+06A9): use the Arabic kaf "\u0643" (U+0643) if this text is Arabic. Nothing else in it shows that it isn\'t Persian or Kurdish, such as a language name.',
+            },
+            { start: 4 },
+        ]);
+        expect([...persian, ...kurdish].every((finding) => finding.fix === undefined)).toBe(true);
+        expect(fix(`${PERSIAN_KAF}ورد${PERSIAN_YEH}`)).toBe(`${PERSIAN_KAF}ورد${PERSIAN_YEH}`);
+        expect(fix(`ب${PERSIAN_YEH}ت`)).toBe(`ب${PERSIAN_YEH}ت`);
+    });
+
+    it('takes the definite article or an Arabic-only letter as evidence, outside code', () => {
+        expect(fix(`ب${PERSIAN_YEH}ت الكتاب`)).toBe('بيت الكتاب');
+        expect(fix(`ب${PERSIAN_YEH}ت العرب`)).toBe('بيت العرب');
+        expect(fix(`ب${PERSIAN_YEH}ت \`كي\``)).toBe(`ب${PERSIAN_YEH}ت \`كي\``);
     });
 
     it('leaves protected spans alone', () => {

@@ -20,8 +20,18 @@ const LOOKALIKES: ReadonlyMap<string, Lookalike> = new Map([
 const PERSIAN_YEH = '\u06CC';
 const ALEF_MAKSURA = '\u0649';
 
-// Letters Arabic doesn't use: their presence means the text is Persian or Urdu, not Arabic.
-const NOT_ARABIC = /[\u067E\u0686\u0698\u06AF\u0679\u0688\u0691\u06BA\u06D2]/;
+/**
+ * Letters Arabic doesn't use: their presence means the text is Persian (پ چ ژ گ), Urdu
+ * (ٹ ڈ ڑ ں ے) or Kurdish (ە ێ ۆ ڕ ڵ), not Arabic. Veh (ڤ U+06A4) is left out: Arabic writes
+ * it in loanwords such as ڤيتامين.
+ */
+const NOT_ARABIC =
+    /[\u067E\u0686\u0698\u06AF\u0679\u0688\u0691\u06BA\u06D2\u06D5\u06CE\u06C6\u0695\u06B5]/;
+/**
+ * What only Arabic text has: kaf, yeh, teh marbuta and alef maksura, which Persian, Urdu and
+ * Kurdish write with other letters, or a word with the definite article ال.
+ */
+const ARABIC_EVIDENCE = /[\u0643\u064A\u0629\u0649]|(?<![\p{L}\p{M}])\u0627\u0644\p{L}/u;
 const ARABIC = /\p{Script=Arabic}/u;
 const LETTER = /\p{L}/u;
 const MARK = /\p{M}/u;
@@ -33,8 +43,10 @@ const hex = (ch: string): string =>
  * Persian and Urdu letters in Arabic text: `ک` for `ك`, `ی` for `ي`, `ہ` `ھ` for `ه`, `ۃ` for
  * `ة`. They look alike but break search, sorting and spell checking. Persian yeh is only fixed
  * inside a word: at the end of a word it renders without dots, so it could mean `ي` or `ى` and
- * is reported without a fix. Text with letters Arabic doesn't use (`پ` `چ` `ژ` `گ` and Urdu
- * letters) is taken to be Persian or Urdu and left alone.
+ * is reported without a fix. Text with letters Arabic doesn't use (`پ` `چ` `ژ` `گ`, Urdu and
+ * Kurdish letters) is taken to be Persian, Urdu or Kurdish and left alone. Text with nothing
+ * else that only Arabic uses, such as the language names `فارسی` and `کوردی`, could be either,
+ * so it is reported without a fix.
  */
 export const lookalikeLetters: Rule = {
     id: 'chars/lookalikes',
@@ -45,6 +57,7 @@ export const lookalikeLetters: Rule = {
         const reports: RuleReport[] = [];
         if (NOT_ARABIC.test(text)) return reports;
         let mask: boolean[] | undefined;
+        let arabic: boolean | undefined;
 
         for (let i = 0; i < text.length; i++) {
             const ch = text.charAt(i);
@@ -52,6 +65,7 @@ export const lookalikeLetters: Rule = {
             if (!lookalike) continue;
             mask ??= protectedMask(text, syntax);
             if (mask[i]) continue;
+            arabic ??= ARABIC_EVIDENCE.test(unprotected(text, mask));
 
             const label = `${lookalike.name} "${ch}" (${hex(ch)})`;
             if (ch === PERSIAN_YEH && !joinsNext(text, i)) {
@@ -62,10 +76,19 @@ export const lookalikeLetters: Rule = {
                 });
                 continue;
             }
+            const use = `use the Arabic ${lookalike.arabicName} "${lookalike.arabic}" (${hex(lookalike.arabic)})`;
+            if (!arabic) {
+                reports.push({
+                    start: i,
+                    end: i + 1,
+                    message: `${label}: ${use} if this text is Arabic. Nothing else in it shows that it isn't Persian or Kurdish, such as a language name.`,
+                });
+                continue;
+            }
             reports.push({
                 start: i,
                 end: i + 1,
-                message: `${label}: use the Arabic ${lookalike.arabicName} "${lookalike.arabic}" (${hex(lookalike.arabic)}).`,
+                message: `${label}: ${use}.`,
                 fix: { start: i, end: i + 1, text: lookalike.arabic },
             });
         }
@@ -73,6 +96,14 @@ export const lookalikeLetters: Rule = {
         return reports;
     },
 };
+
+// The text with protected spans blanked out, so code and URLs don't count as evidence.
+function unprotected(text: string, mask: readonly boolean[]): string {
+    return text
+        .split('')
+        .map((ch, i) => (mask[i] ? ' ' : ch))
+        .join('');
+}
 
 // Whether an Arabic letter follows (skipping diacritics), so the letter at `i` isn't word-final.
 function joinsNext(text: string, i: number): boolean {
