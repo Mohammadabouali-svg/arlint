@@ -25,7 +25,7 @@ npx arlint --format json           # machine-readable report on stdout
 npx arlint --format sarif          # SARIF 2.1.0 for GitHub code scanning
 ```
 
-arlint reads JSON (`.json`) and Markdown (`.md`, `.markdown`). In folders it looks for Arabic content only: locale files such as `ar.json`, `ar-SA.json` or `messages.ar.json`, everything inside locale folders such as `locales/ar/`, and Arabic variants such as `README.ar.md`. `node_modules` and hidden folders are skipped. Files and globs you name are always checked; quote globs so the shell doesn't expand them.
+arlint reads JSON (`.json`) and Markdown (`.md`, `.markdown`). In folders it looks for Arabic content only: locale files such as `ar.json`, `ar-SA.json` or `messages.ar.json`, everything inside locale folders such as `locales/ar/`, and Arabic variants such as `README.ar.md`. A locale name is `ar` with an optional `Arab` script and a real region (`ar-SA`, `ar_EG`, `ar-Arab-EG`, `ar-001`), so folders such as `ar-vr/` or `ar-app/` don't count. `node_modules` and hidden folders are skipped. Files and globs you name are always checked; quote globs so the shell doesn't expand them.
 
 `--fix` only applies fixes that can't change meaning, then reports what is left; files that can't be parsed are never written. In JSON files only string values are checked, and problems show their key path. In Markdown, code blocks (also inside lists and blockquotes), inline code, front matter, HTML comments and link targets are skipped, and Markdown syntax in prose is left as it is: list, quote and heading markers, reference and footnote labels (`[1]`, `[^1]`), backslash escapes and the pipes and padding of table rows.
 
@@ -83,7 +83,7 @@ Rules starting with `i18n/` compare each Arabic JSON file with its source-langua
 | `ar.json`, `ar-SA.json`  | `en.json`                |
 | `messages.ar.json`       | `messages.en.json`       |
 
-Strings are matched by key path. Without a source file, the `i18n/` rules are skipped. Placeholders are i18next interpolation and nesting (`{{name}}`, `$t(key)`), ICU arguments (`{count}`, `{count, plural, ...}`) and printf (`%s`, `%1$d`, `%(name)s`).
+Strings are matched by key path. Without a source file, the `i18n/` rules are skipped. A source file that isn't valid JSON is reported once as an error; its Arabic file is still checked and fixed, without the `i18n/` rules. Placeholders are i18next interpolation and nesting (`{{name}}`, `$t(key)`), ICU arguments (`{count}`, `{count, plural, ...}`) and printf (`%s`, `%1$d`, `%(name)s`).
 
 ## Rules
 

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { jsonSegments } from '../formats/json.ts';
-import { ARABIC_LOCALE, ARABIC_SUFFIX, type DiscoveredFile } from './files.ts';
-import { CliError, errorMessage } from './io.ts';
+import { JsonSyntaxError, jsonSegments } from '../formats/json.ts';
+import { arabicSuffixIndex, isArabicLocale, type DiscoveredFile } from './files.ts';
+import type { FileError } from './lint-files.ts';
 
 /**
  * The path of the source-language file for an Arabic locale file, with the Arabic locale
@@ -13,7 +13,7 @@ import { CliError, errorMessage } from './io.ts';
 export function sourcePathFor(path: string, locale: string): string | undefined {
     const parts = path.split('/');
     const name = parts.pop() ?? '';
-    const folder = parts.findLastIndex((part) => ARABIC_LOCALE.test(part));
+    const folder = parts.findLastIndex(isArabicLocale);
     if (folder !== -1) {
         parts[folder] = locale;
         return [...parts, name].join('/');
@@ -21,21 +21,27 @@ export function sourcePathFor(path: string, locale: string): string | undefined 
     const dot = name.lastIndexOf('.');
     const base = dot < 0 ? name : name.slice(0, dot);
     const extension = dot < 0 ? '' : name.slice(dot);
-    if (ARABIC_LOCALE.test(base)) return [...parts, locale + extension].join('/');
-    const suffix = ARABIC_SUFFIX.exec(base);
-    if (suffix) return [...parts, base.slice(0, suffix.index) + '.' + locale + extension].join('/');
+    if (isArabicLocale(base)) return [...parts, locale + extension].join('/');
+    const suffix = arabicSuffixIndex(base);
+    if (suffix >= 0) return [...parts, base.slice(0, suffix) + '.' + locale + extension].join('/');
     return undefined;
 }
 
+/** The source-language texts of a file by key path, or why its source file couldn't be read. */
+export type LoadedSources =
+    | { readonly texts: ReadonlyMap<string, string> }
+    | { readonly path: string; readonly error: FileError };
+
 /**
  * Reads the source-language texts for a JSON locale file, by key path. Undefined for other
- * formats, or when there is no source file next to it.
+ * formats, or when there is no source file next to it. A source file that isn't valid JSON
+ * comes back as an error, so only its own translation loses the `i18n/` rules.
  */
 export function loadSources(
     file: DiscoveredFile,
     cwd: string,
     locale: string
-): ReadonlyMap<string, string> | undefined {
+): LoadedSources | undefined {
     if (file.format !== 'json') return undefined;
     const path = sourcePathFor(file.path, locale);
     if (path === undefined || path === file.path) return undefined;
@@ -46,13 +52,23 @@ export function loadSources(
         return undefined;
     }
     try {
-        return new Map(
-            jsonSegments(text).map((segment) => [
-                segment.path,
-                segment.decoded?.text ?? text.slice(segment.start, segment.end),
-            ])
-        );
+        return {
+            texts: new Map(
+                jsonSegments(text).map((segment) => [
+                    segment.path,
+                    segment.decoded?.text ?? text.slice(segment.start, segment.end),
+                ])
+            ),
+        };
     } catch (error) {
-        throw new CliError(`Can't read source file "${path}": ${errorMessage(error)}`);
+        if (!(error instanceof JsonSyntaxError)) throw error;
+        return {
+            path,
+            error: {
+                message: `${error.message}. The i18n/ rules were skipped for "${file.path}".`,
+                line: error.line,
+                column: error.column,
+            },
+        };
     }
 }

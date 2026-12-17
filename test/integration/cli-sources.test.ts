@@ -91,13 +91,47 @@ describe('source files', () => {
         expect(result.code).toBe(0);
     });
 
-    it('fails on a source file that is not valid JSON', async () => {
+    it('reports a source file that is not valid JSON once and lints everything else (issue #7)', async () => {
+        const dir = files({
+            'locales/en/x.json': '{"a":"text",}',
+            'locales/ar/x.json': '{"a":"نص , نص {{name}}"}',
+            'locales/ar/y.json': '{"b":"نص , نص"}',
+            'locales/ar-SA/x.json': '{"a":"نص"}',
+        });
+        const result = await cli(['--fix', '--format', 'json'], { cwd: dir });
+        expect(result.code).toBe(1);
+        const report = JSON.parse(result.stdout) as {
+            files: { path: string; error?: { message: string } }[];
+        };
+        expect(report.files.map((file) => file.path)).toEqual([
+            'locales/ar-SA/x.json',
+            'locales/ar/x.json',
+            'locales/ar/y.json',
+            'locales/en/x.json',
+        ]);
+        expect(report.files.filter((file) => file.error)).toEqual([
+            {
+                path: 'locales/en/x.json',
+                findings: [],
+                error: {
+                    message:
+                        'Invalid JSON at line 1, column 13: expected """. The i18n/ rules were skipped for "locales/ar-SA/x.json".',
+                    line: 1,
+                    column: 13,
+                },
+            },
+        ]);
+        // Both Arabic files were still fixed, and the extra placeholder went unreported.
+        expect(result.stderr).toBe('Fixed 4 problems in 2 files.\n');
+        expect(result.stdout).not.toContain('i18n/placeholders');
+    });
+
+    it('does not report a broken source file twice when it is linted itself', async () => {
         const dir = files({ 'ar.json': '{"hi": "مرحبا"}', 'en.json': '{"hi": ' });
-        const result = await cli([], { cwd: dir });
-        expect(result.code).toBe(2);
-        expect(result.stderr).toContain(
-            'Can\'t read source file "en.json": Invalid JSON at line 1'
-        );
+        const result = await cli(['ar.json', 'en.json'], { cwd: dir });
+        expect(result.code).toBe(1);
+        expect(result.stdout.match(/Invalid JSON/g)).toHaveLength(1);
+        expect(result.stdout).not.toContain('were skipped');
     });
 
     it('rejects an invalid "sourceLocale"', async () => {

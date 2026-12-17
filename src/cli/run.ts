@@ -1,10 +1,11 @@
 import { parseArgs } from 'node:util';
 import { VERSION } from '../version.ts';
 import { loadConfig } from './config.ts';
-import { discoverFiles } from './files.ts';
+import type { Rule } from '../core/types.ts';
+import { discoverFiles, type DiscoveredFile } from './files.ts';
 import { helpText } from './help.ts';
 import { CliError, ExitCode, errorMessage, processIO, type CliIO } from './io.ts';
-import { lintFile } from './lint-files.ts';
+import { lintFile, type FileResult } from './lint-files.ts';
 import { REPORTERS, type Reporter } from './reporters/index.ts';
 import { loadSources } from './sources.ts';
 import { createStyle, supportsColor } from './style.ts';
@@ -55,6 +56,39 @@ function parseOptions(argv: readonly string[]): Options {
 }
 
 /**
+ * Lints every file with its source texts. A source file that can't be parsed is reported once,
+ * as a result of its own, unless it is linted itself; its translations are linted without
+ * the `i18n/` rules. Results are sorted by path.
+ */
+function lintAll(
+    files: readonly DiscoveredFile[],
+    rules: readonly Rule[],
+    fix: boolean,
+    cwd: string,
+    locale: string
+): FileResult[] {
+    const linted = new Set(files.map((file) => file.path));
+    const sourceErrors = new Map<string, FileResult>();
+    const results = files.map((file) => {
+        const sources = loadSources(file, cwd, locale);
+        if (sources && 'error' in sources) {
+            if (!linted.has(sources.path) && !sourceErrors.has(sources.path)) {
+                sourceErrors.set(sources.path, {
+                    path: sources.path,
+                    findings: [],
+                    error: sources.error,
+                });
+            }
+            return lintFile(file, rules, fix);
+        }
+        return lintFile(file, rules, fix, sources?.texts);
+    });
+    return [...results, ...sourceErrors.values()].sort((a, b) =>
+        a.path < b.path ? -1 : +(a.path > b.path)
+    );
+}
+
+/**
  * Runs the CLI and resolves with the exit code. Never calls `process.exit`, so output is
  * always flushed. The report goes to stdout; messages and errors go to stderr.
  */
@@ -89,14 +123,7 @@ export async function run(argv: readonly string[], io: CliIO = processIO()): Pro
             return ExitCode.Ok;
         }
 
-        const results = files.map((file) =>
-            lintFile(
-                file,
-                config.rules,
-                options.fix,
-                loadSources(file, io.cwd, config.sourceLocale)
-            )
-        );
+        const results = lintAll(files, config.rules, options.fix, io.cwd, config.sourceLocale);
         io.stdout.write(options.reporter(results, context));
         if (options.fix) {
             const fixed = results.reduce((sum, result) => sum + (result.fixed ?? 0), 0);

@@ -30,7 +30,7 @@ If Node.js is missing or older than 22.12, stop and tell the user. Don't replace
 
 - **Use `--format json` for facts and the pretty report for people.** JSON goes to stdout alone; messages go to stderr. See [references/json-output.md](references/json-output.md) for the fields.
 - **Read the exit code.** `0` no errors (warnings allowed), `1` errors found or a file couldn't be parsed, `2` arlint itself failed (bad option, missing file, invalid config).
-- **Know what is checked.** In a folder, arlint only checks Arabic content: `ar.json`, `ar-SA.json`, `messages.ar.json`, everything in `locales/ar/`, and `README.ar.md`. Name files or quoted globs to check anything else: `arlint "src/**/*.json"`. Only text containing Arabic script is checked, so English strings are never touched.
+- **Know what is checked.** In a folder, arlint only checks Arabic content: `ar.json`, `ar-SA.json`, `messages.ar.json`, everything in `locales/ar/` (or another real locale such as `ar-SA/`, not `ar-vr/`), and `README.ar.md`. Name files or quoted globs to check anything else: `arlint "src/**/*.json"`. Only text containing Arabic script is checked, so English strings are never touched.
 - **`i18n/` rules need the source file.** arlint compares `locales/ar/x.json` with `locales/en/x.json`, `ar.json` with `en.json`, `messages.ar.json` with `messages.en.json`. Another source language goes in `arlint.config.json` as `"sourceLocale"`. Without a source file these rules are silently skipped; say so when you report.
 - **Change files only when asked.** `arlint --fix` rewrites files. Run it only when the user wants the files changed, then show what changed (`git diff`) and what is left.
 - **Never make judgment calls silently.** Rules without a fix need a decision. Propose the edit, explain it, and apply it only with the user's approval, one finding at a time or as a reviewed batch.
@@ -100,5 +100,5 @@ A rule is `"error"`, `"warning"` or `"off"`. Unknown keys and rule ids are error
 
 - `No Arabic locale files or Markdown found`: the folder has no Arabic paths; name the files or a quoted glob.
 - `Invalid JSON at line L, column C`: the file is reported as an error and never written by `--fix`; fix the syntax first.
-- `Can't read source file`: the source-language file next to the Arabic file is invalid JSON.
+- `Invalid JSON ... The i18n/ rules were skipped for "..."` on a source-language file (such as `locales/en/x.json`): fix its syntax; until then the Arabic file is checked without the `i18n/` rules.
 - `arlint --help` lists every option, rule and config key.

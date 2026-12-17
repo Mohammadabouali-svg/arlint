@@ -31,7 +31,7 @@
 
 - `summary`: counts across all files. A file that couldn't be parsed counts as one error.
 - `files[].path`: relative to the folder arlint ran in, with `/` separators. Files are sorted by path, findings by position.
-- `files[].error`: set instead of findings when the file couldn't be parsed: `{ "message", "line", "column" }`.
+- `files[].error`: set instead of findings when the file couldn't be parsed: `{ "message", "line", "column" }`. A source-language file that couldn't be parsed shows up as a file of its own with an `error`, even though it wasn't linted.
 - `files[].fixed`: with `--fix`, how many problems were fixed and written.
 - `findings[].path`: the JSON key path (`home.title`, `items[2]`); absent in Markdown.
 - `start` and `end`: UTF-16 offsets into the file. `line` and `column` are 1-based; `endLine` and `endColumn` point just after the problem.

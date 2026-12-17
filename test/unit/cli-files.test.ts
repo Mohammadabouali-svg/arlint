@@ -38,6 +38,19 @@ describe('isArabicPath', () => {
         ['en.json', false],
         ['docs/arch/a.md', false],
         ['locales/ar/Makefile', true],
+        ['locales/ar-Arab/x.json', true],
+        ['locales/ar_001/x.json', true],
+        ['locales/ar-419/x.json', true],
+        ['messages.ar-SA.json', true],
+        ['ar-arab-eg.json', true],
+        // Folders and names that only start like a locale (issue #7).
+        ['ar-vr/config.json', false],
+        ['ar-app/package.json', false],
+        ['ar-tools/x.md', false],
+        ['ar-SA-extra/x.json', false],
+        ['ar-Latn/x.json', false],
+        ['messages.ar-vr.json', false],
+        ['ar-xyz.json', false],
     ])('%s: %s', (path, expected) => {
         expect(isArabicPath(path)).toBe(expected);
     });

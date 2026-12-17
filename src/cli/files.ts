@@ -16,10 +16,46 @@ const GLOB_CHARS = /[*?[\]{}]/;
 const BACKSLASH = String.fromCharCode(92);
 const REGEX_SPECIALS = new Set(['.', '+', '^', '$', '(', ')', '|', '[', ']', BACKSLASH]);
 
-// `ar`, `ar-SA`, `ar_EG`, `ar-Arab-EG`: a locale name for Arabic.
-export const ARABIC_LOCALE: RegExp = /^ar(?:[-_][a-z\d]+)*$/i;
-// `messages.ar`, `README.ar-SA`: an Arabic variant of another file.
-export const ARABIC_SUFFIX: RegExp = /\.ar(?:[-_][a-z\d]+)*$/i;
+/** ISO 3166-1 alpha-2 region codes, and XK, which locale data uses for Kosovo. */
+const REGIONS: ReadonlySet<string> = new Set(
+    (
+        'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO ' +
+        'BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CQ CR CU CV CW CX CY CZ DE ' +
+        'DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN ' +
+        'GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE ' +
+        'KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ' +
+        'ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA ' +
+        'PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK ' +
+        'SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG ' +
+        'UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'
+    ).split(' ')
+);
+
+// `ar`, then an optional script `Arab` and an optional region (`SA`, `001`), split by - or _.
+const LOCALE_SHAPE = /^ar(?:[-_]arab)?(?:[-_]([a-z]{2}|\d{3}))?$/i;
+
+/**
+ * Whether `name` is a locale name for Arabic in BCP 47 shape: `ar`, `ar-SA`, `ar_EG`,
+ * `ar-Arab`, `ar-Arab-EG` or `ar-001`. A two-letter region must be a real one, so folders
+ * such as `ar-vr` or `ar-app` don't count.
+ */
+export function isArabicLocale(name: string): boolean {
+    const match = LOCALE_SHAPE.exec(name);
+    const region = match?.[1];
+    return (
+        match !== null &&
+        (region === undefined || /\d/.test(region) || REGIONS.has(region.toUpperCase()))
+    );
+}
+
+/**
+ * Where the Arabic locale suffix of a base name starts, as in `messages.ar` or
+ * `README.ar-SA`; -1 when there is none.
+ */
+export function arabicSuffixIndex(base: string): number {
+    const dot = base.lastIndexOf('.');
+    return dot > 0 && isArabicLocale(base.slice(dot + 1)) ? dot : -1;
+}
 
 export interface DiscoveredFile {
     /** Path relative to the working directory, with `/` separators. */
@@ -44,8 +80,8 @@ export function isArabicPath(path: string): boolean {
     const name = path.slice(path.lastIndexOf('/') + 1);
     const dot = name.lastIndexOf('.');
     const base = dot < 0 ? name : name.slice(0, dot);
-    if (parts.some((part) => ARABIC_LOCALE.test(part)) || ARABIC_SUFFIX.test(base)) return true;
-    return formatOf(name) === 'json' && ARABIC_LOCALE.test(base);
+    if (parts.some(isArabicLocale) || arabicSuffixIndex(base) >= 0) return true;
+    return formatOf(name) === 'json' && isArabicLocale(base);
 }
 
 /** Converts a glob (`*`, `**`, `?`, `{a,b}`) for `/`-separated paths to an anchored RegExp. */

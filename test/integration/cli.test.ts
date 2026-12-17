@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { VERSION, allRules } from '../../src/index.ts';
 import { cli, fixture } from '../helpers/cli.ts';
@@ -86,6 +87,23 @@ describe('arlint discovery', () => {
         expect(result.code).toBe(0);
         expect(result.stdout).toBe('');
         expect(result.stderr).toContain('warning No Arabic locale files or Markdown found');
+    });
+
+    it('skips folders that only start like an Arabic locale, unless named (issue #7)', async () => {
+        const dir = files({
+            'ar-vr/config.json': '{"name": "مرحبا , عالم"}',
+            'ar-app/package.json': '{"name": "مرحبا , عالم"}',
+            'locales/ar-SA/x.json': '{"a": "نص"}',
+        });
+        const result = await cli([], { cwd: dir });
+        expect(result.code).toBe(0);
+        expect(result.stdout).toBe('No problems found in 1 file.\n');
+        const named = await cli(['ar-vr/config.json'], { cwd: dir });
+        expect(named.code).toBe(1);
+        expect(named.stdout).toContain('ar-vr/config.json');
+        // The project folder itself may have such a name too.
+        const inside = await cli(['.'], { cwd: join(dir, 'ar-vr') });
+        expect(inside.stderr).toContain('No Arabic locale files or Markdown found');
     });
 });
 
