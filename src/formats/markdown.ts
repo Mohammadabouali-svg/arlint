@@ -97,6 +97,37 @@ function codeSpans(text: string, from: number): TextRange[] {
 const inside = (spans: readonly TextRange[], index: number): boolean =>
     spans.some((span) => index >= span.start && index < span.end);
 
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+const SPACE = /\s/u;
+
+/**
+ * Emphasis and strikethrough delimiters (`*`, `**`, `_`, `__`, `~~`) that pair up with a run
+ * of the same kind and length, outside code spans. `_` inside a word is not a delimiter.
+ */
+function emphasisDelimiters(text: string, from: number, code: readonly TextRange[]): TextRange[] {
+    const ranges: TextRange[] = [];
+    const open: TextRange[] = [];
+    for (const m of text.slice(from).matchAll(/\*+|_+|~~+/g)) {
+        const start = from + m.index;
+        const end = start + m[0].length;
+        const before = text.charAt(start - 1);
+        const after = text.charAt(end);
+        if (inside(code, start) || before === '\\') continue;
+        if (m[0].startsWith('_') && WORD_CHAR.test(before) && WORD_CHAR.test(after)) continue;
+        if (before !== '' && !SPACE.test(before)) {
+            const partner = open.findLastIndex((run) => text.slice(run.start, run.end) === m[0]);
+            const opener = open[partner];
+            if (opener) {
+                ranges.push(opener, { start, end });
+                open.splice(partner);
+                continue;
+            }
+        }
+        if (after !== '' && !SPACE.test(after)) open.push({ start, end });
+    }
+    return ranges;
+}
+
 /**
  * Inline Markdown syntax from `from` on: backslash escapes, footnote references, reference
  * link labels and, in a table row, the pipes and the padding around them. Marking a little
@@ -152,8 +183,8 @@ interface Fence {
  * file's encoding marker, not text, so it is never part of a segment. Skipped: front matter,
  * fenced and indented code blocks (also inside blockquotes and list items), HTML comments,
  * link reference definitions and thematic breaks. Markdown syntax inside a prose line, such
- * as blockquote and list markers, heading markers, code spans, escapes, reference labels and
- * table pipes with their padding, is returned as the segment's `syntax`, so rules leave it
+ * as blockquote and list markers, heading markers, code spans, escapes, emphasis delimiters,
+ * reference labels and table pipes with their padding, is returned as the segment's `syntax`, so rules leave it
  * alone. URLs and link destinations are protected by the rules themselves.
  */
 export function markdownSegments(source: string): Segment[] {
@@ -201,7 +232,11 @@ export function markdownSegments(source: string): Segment[] {
             const code = codeSpans(text, from);
             const to = commentStart(text, from, code);
             if (to < text.length) inComment = true;
-            push(line, from, to, [...code, ...inlineSyntax(text, from, definitions, false)]);
+            push(line, from, to, [
+                ...code,
+                ...emphasisDelimiters(text, from, code),
+                ...inlineSyntax(text, from, definitions, false),
+            ]);
             continue;
         }
 
@@ -321,6 +356,7 @@ export function markdownSegments(source: string): Segment[] {
             { start: 0, end: contentStart },
             { start: headingEnd, end: text.length },
             ...code,
+            ...emphasisDelimiters(text, contentStart, code),
             ...inlineSyntax(text, contentStart, definitions, inTable),
         ];
         push(line, 0, end, syntax);

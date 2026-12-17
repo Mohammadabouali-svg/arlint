@@ -245,6 +245,50 @@ describe('Markdown syntax in prose lines (issue #3)', () => {
     });
 });
 
+describe('Markdown emphasis (issue #6)', () => {
+    const syntax = (source: string): string[] =>
+        markdownSegments(source).flatMap((segment) =>
+            (segment.syntax ?? []).map((range) =>
+                source.slice(segment.start + range.start, segment.start + range.end)
+            )
+        );
+    const check = (source: string) =>
+        lint(source, { rules: allRules, segments: markdownSegments(source) });
+
+    it('marks paired emphasis and strikethrough delimiters as syntax', () => {
+        expect(syntax('استخدم **Docker** و *React* و _Vue_ و ~~Old~~ و ***كل***')).toEqual([
+            '**',
+            '**',
+            '*',
+            '*',
+            '_',
+            '_',
+            '~~',
+            '~~',
+            '***',
+            '***',
+        ]);
+    });
+
+    it('leaves unpaired, escaped, intraword and code delimiters alone', () => {
+        expect(syntax('نص * نص و 2 * 3')).toEqual([]);
+        expect(syntax('نص *مفتوح فقط')).toEqual([]);
+        expect(syntax('نص \\*ليس* تأكيدا')).toEqual(['\\*']);
+        expect(syntax('اسم snake_case_name هنا')).toEqual([]);
+        expect(syntax('شغّل `*a*` الآن')).toEqual(['`*a*`']);
+    });
+
+    it('does not report emphasized Latin words in right-to-left text', () => {
+        expect(check('استخدم **Docker** للنشر.')).toEqual([]);
+        expect(check('استخدم *React* أو _Vue_ أو ~~Angular~~.')).toEqual([]);
+        expect(check('- **GitHub**: منصة لاستضافة الكود')).toEqual([]);
+    });
+
+    it('marks emphasis after an HTML comment closes', () => {
+        expect(syntax(md('<!--', 'تعليق --> استخدم **Docker** هنا'))).toEqual(['**', '**']);
+    });
+});
+
 describe('linting Markdown', () => {
     it('reports prose findings with lines and leaves code alone', () => {
         const source = md(
