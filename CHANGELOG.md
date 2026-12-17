@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.6...v0.7.0) (2026-12-17)
+
+### Features
+
+* add i18n/missing-keys and i18n/extra-keys rules ([93672fa](https://github.com/Mohammadabouali-svg/arlint/commit/93672faff0a307cb61aa4a7328c5354fcbb1bb3b)), closes [#8](https://github.com/Mohammadabouali-svg/arlint/issues/8)
+
 ## [0.6.6](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.5...v0.6.6) (2026-12-17)
 
 ### Bug Fixes
