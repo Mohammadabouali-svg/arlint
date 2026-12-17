@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.5](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.4...v0.6.5) (2026-12-17)
+
+### Bug Fixes
+
+* match only real Arabic locale names and survive a broken source file ([83f172a](https://github.com/Mohammadabouali-svg/arlint/commit/83f172a0e9d385866735988db23b356ac6e71986)), closes [#7](https://github.com/Mohammadabouali-svg/arlint/issues/7)
+
 ## [0.6.4](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.3...v0.6.4) (2026-12-17)
 
 ### Bug Fixes
