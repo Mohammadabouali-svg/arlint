@@ -23,6 +23,11 @@ describe('bidi/unisolated-ltr', () => {
         expect(check('React & Vue و C++ or Java')).toEqual([]);
     });
 
+    it('reports a word with symbols on both sides once (issue #6)', () => {
+        expect(flagged('استخدم **Docker** للنشر.')).toEqual(['**Docker**']);
+        expect(flagged('افتح #C++ الآن')).toEqual(['#C++']);
+    });
+
     it('reports a symbol before a Latin word', () => {
         expect(check('تابعنا على @arlint')).toEqual([
             {

@@ -45,7 +45,8 @@ const NUMBER_GROUPS: readonly RegExp[] = ['0-9', '\u0660-\u0669', '\u06F0-\u06F9
  * groups separated by spaces (`050 123 4567`) or a number with a leading `+` show in reverse
  * order. Wrapping the text in a left-to-right isolate fixes it, but that adds invisible
  * characters to the string, so it is left to a person. Text that is already isolated, code
- * spans, URLs, email addresses and placeholders are skipped.
+ * spans, URLs, email addresses, placeholders and format syntax such as Markdown emphasis
+ * (`**Docker**`) are skipped. Each span is reported once.
  */
 export const unisolatedLtr: Rule = {
     id: 'bidi/unisolated-ltr',
@@ -75,6 +76,8 @@ export const unisolatedLtr: Rule = {
         };
         const report = (start: number, end: number): void => {
             for (let i = start; i < end; i++) if (mask[i] || isolated[i]) return;
+            // The symbols before and after a word can both find the same word: report it once.
+            if (reports.some((other) => other.start === start && other.end === end)) return;
             const shown = text.slice(start, end);
             reports.push({
                 start,
