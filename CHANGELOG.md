@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.6](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.5...v0.6.6) (2026-12-17)
+
+### Bug Fixes
+
+* report each bidi/unisolated-ltr span once ([fb12c9d](https://github.com/Mohammadabouali-svg/arlint/commit/fb12c9de3dfa422f5e9b74ec2ed862381e57dea2)), closes [#6](https://github.com/Mohammadabouali-svg/arlint/issues/6)
+* treat Markdown emphasis delimiters as syntax ([d51d7d2](https://github.com/Mohammadabouali-svg/arlint/commit/d51d7d22643d47a1f177dc966fe7d03acf55d3af)), closes [#6](https://github.com/Mohammadabouali-svg/arlint/issues/6)
+
 ## [0.6.5](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.4...v0.6.5) (2026-12-17)
 
 ### Bug Fixes
