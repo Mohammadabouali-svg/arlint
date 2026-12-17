@@ -37,6 +37,20 @@ describe('arlint --fix', () => {
         expect(read(dir, 'README.ar.md')).toBe('مرحبا، بك\r\n\r\n```\r\nمرحبا ,بك\r\n```\r\n');
     });
 
+    it('fixes without changing the text in the cases of issue #4', async () => {
+        const dir = files({
+            'ar.json': '{"a": "كتاب\uFE70"}',
+            'bom.ar.md': '\uFEFF# مرحبا بكم\n',
+            'zwsp.ar.md': '\u200B# ليس عنوانا\n',
+        });
+        const result = await cli(['--fix'], { cwd: dir });
+        expect(read(dir, 'ar.json')).toBe('{"a": "كتاب\u064B"}');
+        expect(read(dir, 'bom.ar.md')).toBe('\uFEFF# مرحبا بكم\n');
+        expect(read(dir, 'zwsp.ar.md')).toBe('\u200B# ليس عنوانا\n');
+        expect(result.stdout).not.toContain('byte order mark');
+        expect(result.stdout).toContain('zwsp.ar.md');
+    });
+
     it('reports what is left and exits by the remaining problems', async () => {
         const dir = files({ 'ar.json': '{"a": "من 1 إلى ٢, ثم"}', 'ar-EG.json': '{"a": "تم"}' });
         const result = await cli(['--fix'], { cwd: dir });

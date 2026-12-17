@@ -25,6 +25,15 @@ describe('markdownSegments', () => {
         ]);
     });
 
+    it('leaves a leading byte order mark out of the first segment', () => {
+        const source = '\uFEFF# مرحبا بكم';
+        expect(markdownSegments(source)).toEqual([{ start: 1, end: source.length }]);
+        expect(lint(source, { rules: allRules, segments: markdownSegments(source) })).toEqual([]);
+        expect(fixText(source, { rules: allRules, segments: markdownSegments }).output).toBe(
+            source
+        );
+    });
+
     it('skips front matter', () => {
         expect(texts(md('---', 'title: عنوان, فرعي', '---', 'نص'))).toEqual(['نص']);
         expect(texts(md('---', 'لا إغلاق'))).toEqual(['---', 'لا إغلاق']);

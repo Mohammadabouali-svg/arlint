@@ -49,20 +49,20 @@ If Node.js is missing or older than 22.12, stop and tell the user. Don't replace
 
 ## 4. What to do with each rule
 
-| Rule                       | Fix | When arlint can't fix it                                                                                                                             |
-| -------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `punct/latin-in-arabic`    | yes | —                                                                                                                                                    |
-| `punct/spacing`            | yes | —                                                                                                                                                    |
-| `chars/repeated-spaces`    | yes | —                                                                                                                                                    |
-| `chars/stray-tatweel`      | yes | —                                                                                                                                                    |
-| `chars/lookalikes`         | yes | A word-final Persian `ی` could be `ي` or `ى`; pick by the word (`على` vs `علي`), or ask                                                              |
-| `chars/presentation-forms` | yes | —                                                                                                                                                    |
-| `digits/mixed`             | yes | A tie between digit systems: ask which one the product uses, then convert every number                                                               |
-| `bidi/stray-controls`      | yes | Overrides and unbalanced controls: remove them, or close the isolate, after checking what the text should look like                                  |
-| `bidi/unisolated-ltr`      | no  | Wrap the reported text in `\u2066` ... `\u2069` only if the UI doesn't isolate it already; ask first, since it adds invisible characters             |
-| `i18n/placeholders`        | no  | Restore the exact placeholder of the source text (`{{name}}`, `{count}`, `%s`); never translate or rename it                                         |
-| `i18n/plural-forms`        | no  | Write all six forms (zero, one, two, few, many, other) with correct Arabic grammar: `لا ملفات`, `ملف واحد`, `ملفان`, `3 ملفات`, `11 ملفًا`, `100 ملف` |
-| `i18n/untranslated`        | no  | Translate it, or confirm with the user that it stays as is (a brand name, for example)                                                               |
+| Rule                       | Fix | When arlint can't fix it                                                                                                                                                                                                      |
+| -------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `punct/latin-in-arabic`    | yes | —                                                                                                                                                                                                                             |
+| `punct/spacing`            | yes | —                                                                                                                                                                                                                             |
+| `chars/repeated-spaces`    | yes | —                                                                                                                                                                                                                             |
+| `chars/stray-tatweel`      | yes | —                                                                                                                                                                                                                             |
+| `chars/lookalikes`         | yes | A word-final Persian `ی` could be `ي` or `ى`; pick by the word (`على` vs `علي`), or ask                                                                                                                                       |
+| `chars/presentation-forms` | yes | An isolated diacritic form with no letter before it: put the diacritic on the letter it belongs to                                                                                                                            |
+| `digits/mixed`             | yes | A tie between digit systems: ask which one the product uses, then convert every number                                                                                                                                        |
+| `bidi/stray-controls`      | yes | Overrides and unbalanced controls: remove them, or close the isolate, after checking what the text should look like. A zero-width space at the start of a line may be escaping Markdown syntax (`#`, `-`, `1.`): keep it then |
+| `bidi/unisolated-ltr`      | no  | Wrap the reported text in `\u2066` ... `\u2069` only if the UI doesn't isolate it already; ask first, since it adds invisible characters                                                                                      |
+| `i18n/placeholders`        | no  | Restore the exact placeholder of the source text (`{{name}}`, `{count}`, `%s`); never translate or rename it                                                                                                                  |
+| `i18n/plural-forms`        | no  | Write all six forms (zero, one, two, few, many, other) with correct Arabic grammar: `لا ملفات`, `ملف واحد`, `ملفان`, `3 ملفات`, `11 ملفًا`, `100 ملف`                                                                          |
+| `i18n/untranslated`        | no  | Translate it, or confirm with the user that it stays as is (a brand name, for example)                                                                                                                                        |
 
 For Arabic wording, follow the style of the rest of the file. When a translation needs a native speaker's judgment, say so instead of guessing.
 

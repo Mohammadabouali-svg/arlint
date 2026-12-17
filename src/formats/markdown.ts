@@ -12,9 +12,10 @@ interface Line {
     readonly text: string;
 }
 
+/** Splits the source into lines, leaving a leading byte order mark out of the first one. */
 function splitLines(source: string): Line[] {
     const lines: Line[] = [];
-    let start = 0;
+    let start = source.startsWith('\uFEFF') ? 1 : 0;
     for (const match of source.matchAll(/\r\n|\r|\n/g)) {
         lines.push({ start, end: match.index, text: source.slice(start, match.index) });
         start = match.index + match[0].length;
@@ -24,7 +25,8 @@ function splitLines(source: string): Line[] {
 }
 
 /**
- * Splits a Markdown file into one segment per line of prose. Skipped: front matter, fenced
+ * Splits a Markdown file into one segment per line of prose. A leading byte order mark is the
+ * file's encoding marker, not text, so it is never part of a segment. Skipped: front matter, fenced
  * and indented code blocks, HTML comments and link reference definitions. Inline code, URLs
  * and link destinations inside a line are protected by the rules themselves.
  */

@@ -28,10 +28,8 @@ const MARKS: ReadonlyMap<string, { name: string; rtl: boolean }> = new Map([
 ]);
 
 /** Invisible characters that don't belong inside Arabic text. */
-const ZERO_WIDTH: ReadonlyMap<string, string> = new Map([
-    ['\u200B', 'zero-width space (U+200B)'],
-    ['\uFEFF', 'byte order mark (U+FEFF)'],
-]);
+const ZWSP = '\u200B';
+const BOM = '\uFEFF';
 
 /** Characters that end a paragraph, which closes every open embedding and isolate. */
 const PARAGRAPH_END: ReadonlySet<string> = new Set([
@@ -43,6 +41,16 @@ const PARAGRAPH_END: ReadonlySet<string> = new Set([
     '\u0085',
     '\u2029',
 ]);
+/** Whether only spaces and tabs stand between `index` and the start of its line. */
+function atLineStart(text: string, index: number): boolean {
+    for (let i = index - 1; i >= 0; i--) {
+        const char = text.charAt(i);
+        if (PARAGRAPH_END.has(char)) return true;
+        if (char !== ' ' && char !== '\t') return false;
+    }
+    return true;
+}
+
 const RTL_LETTER =
     /^[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
 const LETTER = /^\p{L}/u;
@@ -62,8 +70,9 @@ function strongDirection(text: string, index: number): boolean | undefined {
  * embeddings or isolates that are never closed (or closers with no opener) are reported
  * without a fix, because the right repair needs a person. Marks that the next character
  * already makes redundant, zero-width spaces and byte order marks are removed; removing them
- * changes neither the text nor how it is displayed. Removals skip code spans and other
- * protected spans.
+ * changes neither the words nor their order. A zero-width space at the start of a line is
+ * reported without a fix, because it may be there to keep Markdown from reading the line as
+ * syntax (`#`, `-`, `1.`). Removals skip code spans and other protected spans.
  */
 export const strayControls: Rule = {
     id: 'bidi/stray-controls',
@@ -96,6 +105,18 @@ export const strayControls: Rule = {
                 message,
                 fix: { start: index, end: index + 1, text: '' },
             });
+        };
+        const zeroWidthSpace = (index: number): void => {
+            if (!atLineStart(text, index)) {
+                remove(index, 'Remove the zero-width space (U+200B).');
+            } else if (!isProtected(index)) {
+                reports.push({
+                    start: index,
+                    end: index + 1,
+                    message:
+                        'Remove the zero-width space (U+200B) unless it is there on purpose: at the start of a line it can keep Markdown from reading the line as a heading or a list.',
+                });
+            }
         };
 
         for (let index = 0; index < text.length; index++) {
@@ -148,8 +169,8 @@ export const strayControls: Rule = {
                     }
                     continue;
                 }
-                const zeroWidth = ZERO_WIDTH.get(char);
-                if (zeroWidth) remove(index, `Remove the ${zeroWidth}.`);
+                if (char === ZWSP) zeroWidthSpace(index);
+                else if (char === BOM) remove(index, 'Remove the byte order mark (U+FEFF).');
             }
         }
         closeParagraph();

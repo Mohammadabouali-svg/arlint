@@ -64,6 +64,15 @@ describe('bidi/stray-controls', () => {
         expect(fix('مر\u200Bحبا\uFEFF بك')).toBe('مرحبا بك');
     });
 
+    it('reports a zero-width space at the start of a line without a fix', () => {
+        const message =
+            'Remove the zero-width space (U+200B) unless it is there on purpose: at the start of a line it can keep Markdown from reading the line as a heading or a list.';
+        expect(reported('\u200B# ليس عنوانا')).toEqual([{ start: 0, message, fixed: false }]);
+        expect(reported('نص\n  \u200B- ليس قائمة')).toEqual([{ start: 5, message, fixed: false }]);
+        expect(fix('\u200B# ليس عنوانا')).toBe('\u200B# ليس عنوانا');
+        expect(check('`\u200B` نص')).toEqual([]);
+    });
+
     it('keeps joiners and non-joiners', () => {
         expect(check('ه\u200Dـ و می\u200Cخواهم')).toEqual([]);
     });
