@@ -1,7 +1,7 @@
 import { hasArabic } from './arabic.ts';
 import { applyEdits } from './fix.ts';
 import { createLocator } from './position.ts';
-import type { Finding, Rule, RuleContext, Segment } from './types.ts';
+import type { FileContext, Finding, Rule, RuleContext, Segment, TextRange } from './types.ts';
 
 export interface LintOptions {
     readonly rules: readonly Rule[];
@@ -12,6 +12,11 @@ export interface LintOptions {
      * Rules that compare a translation with its source use them.
      */
     readonly sources?: ReadonlyMap<string, string>;
+    /**
+     * Where the value of each key path starts and ends, objects and arrays included, for
+     * file rules such as `i18n/missing-keys`. JSON files get them from `jsonValues`.
+     */
+    readonly values?: ReadonlyMap<string, TextRange>;
 }
 
 export interface FixOptions {
@@ -25,6 +30,8 @@ export interface FixOptions {
     readonly maxPasses?: number;
     /** Source-language texts by key path; see `LintOptions.sources`. */
     readonly sources?: ReadonlyMap<string, string>;
+    /** Finds the value ranges of a source; see `LintOptions.values`. Runs after every pass. */
+    readonly values?: (source: string) => ReadonlyMap<string, TextRange>;
 }
 
 export interface FixTextResult {
@@ -34,6 +41,8 @@ export interface FixTextResult {
     readonly passes: number;
 }
 
+const compare = (a: string, b: string): number => (a < b ? -1 : +(a > b));
+
 /**
  * Runs the rules over every segment that contains Arabic script (and, for translation rules,
  * every segment with a source text) and returns sorted findings.
@@ -42,6 +51,14 @@ export function lint(source: string, options: LintOptions): Finding[] {
     const segments = options.segments ?? [{ start: 0, end: source.length }];
     const locate = createLocator(source);
     const findings: Finding[] = [];
+    const place = (
+        start: number,
+        end: number
+    ): Pick<Finding, 'start' | 'end' | 'line' | 'column' | 'endLine' | 'endColumn'> => {
+        const { line, column } = locate(start);
+        const { line: endLine, column: endColumn } = locate(end);
+        return { start, end, line, column, endLine, endColumn };
+    };
     const keys: ReadonlySet<string> = new Set(
         segments.flatMap((segment) => (segment.path === undefined ? [] : [segment.path]))
     );
@@ -67,21 +84,12 @@ export function lint(source: string, options: LintOptions): Finding[] {
         for (const rule of options.rules) {
             if (rule.scope === 'translation' ? sourceText === undefined : !arabic) continue;
             for (const report of rule.check(context)) {
-                const start = toSource(report.start);
-                const end = toSource(report.end);
-                const { line, column } = locate(start);
-                const { line: endLine, column: endColumn } = locate(end);
                 const { fix } = report;
                 const finding: Finding = {
                     ruleId: rule.id,
                     severity: rule.severity,
                     message: report.message,
-                    start,
-                    end,
-                    line,
-                    column,
-                    endLine,
-                    endColumn,
+                    ...place(toSource(report.start), toSource(report.end)),
                     ...(path === undefined ? {} : { path }),
                     ...(fix
                         ? {
@@ -98,11 +106,27 @@ export function lint(source: string, options: LintOptions): Finding[] {
         }
     }
 
+    if (options.sources) {
+        const context: FileContext = { keys, sourceKeys, values: options.values ?? new Map() };
+        for (const rule of options.rules) {
+            for (const report of rule.checkFile?.(context) ?? []) {
+                findings.push({
+                    ruleId: rule.id,
+                    severity: rule.severity,
+                    message: report.message,
+                    ...place(report.start, report.end),
+                    ...(report.path === undefined ? {} : { path: report.path }),
+                });
+            }
+        }
+    }
+
     return findings.sort(
         (a, b) =>
             a.start - b.start ||
             a.end - b.end ||
-            (a.ruleId < b.ruleId ? -1 : +(a.ruleId > b.ruleId))
+            compare(a.ruleId, b.ruleId) ||
+            compare(a.path ?? '', b.path ?? '')
     );
 }
 
@@ -120,6 +144,7 @@ export function fixText(source: string, options: FixOptions): FixTextResult {
             rules: options.rules,
             ...(options.segments ? { segments: options.segments(output) } : {}),
             ...(options.sources ? { sources: options.sources } : {}),
+            ...(options.values ? { values: options.values(output) } : {}),
         });
 
     while (passes < maxPasses) {

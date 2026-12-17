@@ -92,7 +92,7 @@ These rules decide whether a change can be merged. [AGENTS.md](AGENTS.md#product
 - **Zero runtime dependencies.** The CLI and the library use Node.js built-ins only.
 - **The core never prints.** `src/core` and `src/rules` return plain data; output happens in `src/cli`.
 - **Fixes are safe or absent.** An autofix only ships when it can't change meaning. Anything that needs judgment is a report.
-- **Arabic-only scope.** Rules only fire on text that contains Arabic script, so English strings are never touched. Translation rules such as `i18n/untranslated` also see strings that have a source text.
+- **Arabic-only scope.** Rules only fire on text that contains Arabic script, so English strings are never touched. Translation rules such as `i18n/untranslated` also see strings that have a source text, and a rule can check a whole file at once with `checkFile`, as `i18n/missing-keys` does.
 - **Deterministic.** Results are sorted by file, line, then column.
 - **Stdout is for the report only.** Messages and warnings go to stderr.
 - **Cross-platform.** macOS, Linux and Windows, Node 22.12 or later.

@@ -1,5 +1,5 @@
 import { createLocator } from '../core/position.ts';
-import type { DecodedText, Segment } from '../core/types.ts';
+import type { DecodedText, Segment, TextRange } from '../core/types.ts';
 
 /** A JSON string value; its `path` is always set (`''` for a top-level string). */
 export interface JsonSegment extends Segment {
@@ -58,7 +58,21 @@ export function encodeJsonString(text: string): string {
  * their decoded text. Throws `JsonSyntaxError` for invalid JSON.
  */
 export function jsonSegments(source: string): JsonSegment[] {
+    return parseJson(source).segments;
+}
+
+/**
+ * Where the value of each key path starts and ends in a JSON file, objects and arrays
+ * included; `''` is the top-level value. Strings span their quotes. Throws
+ * `JsonSyntaxError` for invalid JSON.
+ */
+export function jsonValues(source: string): Map<string, TextRange> {
+    return parseJson(source).values;
+}
+
+function parseJson(source: string): { segments: JsonSegment[]; values: Map<string, TextRange> } {
     const segments: JsonSegment[] = [];
+    const values = new Map<string, TextRange>();
     let pos = source.charCodeAt(0) === 0xfeff ? 1 : 0;
 
     const fail = (problem: string): never => {
@@ -114,6 +128,12 @@ export function jsonSegments(source: string): JsonSegment[] {
 
     const parseValue = (path: string): void => {
         skipWhitespace();
+        const start = pos;
+        parseInner(path);
+        values.set(path, { start, end: pos });
+    };
+
+    const parseInner = (path: string): void => {
         const ch = source.charAt(pos);
         if (ch === '{') {
             pos++;
@@ -175,5 +195,5 @@ export function jsonSegments(source: string): JsonSegment[] {
     parseValue('');
     skipWhitespace();
     if (pos < source.length) fail('unexpected content after the value');
-    return segments;
+    return { segments, values };
 }

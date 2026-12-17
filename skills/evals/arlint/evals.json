@@ -6,10 +6,15 @@
             "id": 1,
             "name": "review-translations",
             "prompt": "Can you check the Arabic translations in {fixtures}/app for problems? Don't change any files yet.",
-            "expected_output": "Seven findings in locales/ar/common.json, compared with locales/en/common.json: in greeting, the {{name}} placeholder is missing and was translated to {{الاسم}} (two i18n/placeholders errors) and the comma should be the Arabic comma (fixable); the files plural is missing the zero, two, few and many forms; save is still English; the phone number and C++ need left-to-right isolation. Only the comma has an automatic fix.",
+            "expected_output": "Eight findings in locales/ar/common.json, compared with locales/en/common.json: the logout key is missing from the Arabic file; in greeting, the {{name}} placeholder is missing and was translated to {{الاسم}} (two i18n/placeholders errors) and the comma should be the Arabic comma (fixable); the files plural is missing the zero, two, few and many forms; save is still English; the phone number and C++ need left-to-right isolation. Only the comma has an automatic fix.",
             "files": [],
             "arlint_args": ["app/locales/ar"],
             "expected_findings": [
+                {
+                    "file": "app/locales/ar/common.json",
+                    "ruleId": "i18n/missing-keys",
+                    "key": "logout"
+                },
                 {
                     "file": "app/locales/ar/common.json",
                     "ruleId": "i18n/placeholders",
@@ -51,6 +56,7 @@
                 "Reports that {{name}} is missing from greeting and that {{الاسم}} must not replace it",
                 "Reports that the files plural needs the zero, two, few and many forms",
                 "Reports that save is untranslated",
+                "Reports that the logout key is missing from the Arabic file",
                 "Mentions the Latin comma in greeting and that arlint can fix it",
                 "Mentions the phone number and C++ as left-to-right text that may display out of order",
                 "Does not modify any file (make-fixtures.mjs --verify --only app passes)"

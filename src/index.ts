@@ -9,14 +9,16 @@ export type { Position } from './core/position.ts';
 export { findPlaceholders } from './core/placeholders.ts';
 export type { Placeholder } from './core/placeholders.ts';
 export { protectedMask } from './core/protected.ts';
-export { JsonSyntaxError, encodeJsonString, jsonSegments } from './formats/json.ts';
+export { JsonSyntaxError, encodeJsonString, jsonSegments, jsonValues } from './formats/json.ts';
 export type { JsonSegment } from './formats/json.ts';
 export { markdownSegments } from './formats/markdown.ts';
 export {
     allRules,
+    extraKeys,
     getRule,
     latinPunctuationInArabic,
     lookalikeLetters,
+    missingKeys,
     mixedDigits,
     placeholderDrift,
     pluralForms,
@@ -30,6 +32,8 @@ export {
 } from './rules/index.ts';
 export type {
     DecodedText,
+    FileContext,
+    FileReport,
     Finding,
     Rule,
     RuleContext,

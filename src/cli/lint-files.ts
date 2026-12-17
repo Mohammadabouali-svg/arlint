@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fixText, lint } from '../core/engine.ts';
 import type { Finding, Rule, Segment } from '../core/types.ts';
-import { JsonSyntaxError, jsonSegments } from '../formats/json.ts';
+import { JsonSyntaxError, jsonSegments, jsonValues } from '../formats/json.ts';
 import { markdownSegments } from '../formats/markdown.ts';
 import type { DiscoveredFile, FileFormat } from './files.ts';
 import { CliError, errorMessage } from './io.ts';
@@ -48,10 +48,15 @@ export function lintFile(
     const segments = SEGMENTERS[file.format];
     try {
         const options = { rules, ...(sources ? { sources } : {}) };
-        const findings = lint(source, { ...options, segments: segments(source) });
+        const values = file.format === 'json' ? jsonValues : undefined;
+        const findings = lint(source, {
+            ...options,
+            segments: segments(source),
+            ...(values ? { values: values(source) } : {}),
+        });
         if (!fix || !findings.some((finding) => finding.fix)) return { path: file.path, findings };
 
-        const result = fixText(source, { ...options, segments });
+        const result = fixText(source, { ...options, segments, ...(values ? { values } : {}) });
         if (result.output !== source) writeFile(file, result.output);
         return {
             path: file.path,

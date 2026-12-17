@@ -43,7 +43,8 @@ describe('arlint discovery', () => {
             'locales/ar_EG/common.json': CLEAN_AR,
             'docs/README.ar.md': 'مرحبا',
             'docs/ar/guide.md': 'مرحبا',
-            'en.json': BAD_AR,
+            // Not linted itself; it only has the source text of ar.json.
+            'en.json': '{"a": "Hello, you"}',
             'README.md': 'مرحبا, بك',
             'arabic.json': BAD_AR,
             'node_modules/ar/x.json': BAD_AR,

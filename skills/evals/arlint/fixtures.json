@@ -1,5 +1,5 @@
 {
-    "app/locales/en/common.json": "{\n  \"greeting\": \"Hello, {{name}}!\",\n  \"files\": \"{count, plural, one {# file} other {# files}}\",\n  \"save\": \"Save\",\n  \"settings\": \"Settings\",\n  \"phone\": \"Call us at 050 123 4567\",\n  \"learn\": \"Learn C++ today\"\n}\n",
+    "app/locales/en/common.json": "{\n  \"greeting\": \"Hello, {{name}}!\",\n  \"files\": \"{count, plural, one {# file} other {# files}}\",\n  \"save\": \"Save\",\n  \"settings\": \"Settings\",\n  \"phone\": \"Call us at 050 123 4567\",\n  \"learn\": \"Learn C++ today\",\n  \"logout\": \"Log out\"\n}\n",
     "app/locales/ar/common.json": "{\n  \"greeting\": \"مرحبا, {{الاسم}}!\",\n  \"files\": \"{count, plural, one {ملف واحد} other {# ملفات}}\",\n  \"save\": \"Save\",\n  \"settings\": \"الإعدادات\",\n  \"phone\": \"اتصل بنا على 050 123 4567\",\n  \"learn\": \"تعلم C++ اليوم\"\n}\n",
     "docs/guide.ar.md": "# دليل البدء\n\nثبّت الأداة ,  ثم شغّلها على ملفات الترجمة .\n\nهل تعمل مع ملفات YAML?  ليس بعد.\n\nيوجد 3 قواعد للأرقام و ٤ قواعد للترقيم.\n"
 }

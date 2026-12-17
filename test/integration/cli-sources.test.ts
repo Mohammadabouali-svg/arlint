@@ -45,7 +45,7 @@ describe('source files', () => {
         expect(result.stdout).toContain(
             'The placeholder "%s" from the source text is missing. (m)'
         );
-        expect(result.stdout).not.toContain('(extra)');
+        expect(result.stdout).not.toContain('{{x}}');
         expect(result.stdout).not.toContain('README.ar.md');
     });
 
@@ -60,7 +60,30 @@ describe('source files', () => {
             '1:11  warning  This text is the same as the source text; translate it. (save)'
         );
         expect(result.stdout).not.toContain('(ok)');
-        expect(result.stdout).not.toContain('(new)');
+        expect(result.stdout).not.toContain('(new)  i18n/untranslated');
+    });
+
+    it('reports missing and extra keys against the source file (issue #8)', async () => {
+        const dir = files({
+            'locales/en/common.json':
+                '{"title": "Welcome", "save": "Save", "items_one": "One item", "items_other": "{{count}} items", "settings": {"theme": "Theme"}}',
+            'locales/ar/common.json':
+                '{"title": "مرحبا", "old_key": "قديم", "items_zero": "لا عناصر", "items_one": "عنصر واحد", "items_two": "عنصران", "items_few": "{{count}} عناصر", "items_many": "{{count}} عنصرا", "items_other": "{{count}} عنصر", "settings": {}}',
+            'locales/ar/other.json': '{"a": "نص"}',
+        });
+        const result = await cli([], { cwd: dir });
+        expect(result.code).toBe(1);
+        expect(result.stdout).toBe(
+            [
+                'locales/ar/common.json',
+                '  1:1    error    Missing key "save": the source file has it and this file doesn\'t. (save)  i18n/missing-keys',
+                '  1:31   warning  Extra key "old_key": the source file doesn\'t have it, so the app never shows it. (old_key)  i18n/extra-keys',
+                '  1:224  error    Missing key "settings.theme": the source file has it and this file doesn\'t. (settings.theme)  i18n/missing-keys',
+                '',
+                '✖ 3 problems (2 errors, 1 warning)',
+                '',
+            ].join('\n')
+        );
     });
 
     it('uses "sourceLocale" from the config', async () => {

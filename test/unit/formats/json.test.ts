@@ -5,6 +5,7 @@ import {
     encodeJsonString,
     fixText,
     jsonSegments,
+    jsonValues,
     lint,
 } from '../../../src/index.ts';
 
@@ -49,6 +50,23 @@ describe('jsonSegments', () => {
 
     it('uses decoded keys in paths', () => {
         expect(jsonSegments(`{"a${BS}u002eb": "ب"}`)[0]?.path).toBe('a.b');
+    });
+});
+
+describe('jsonValues', () => {
+    it('gives the range of every value, objects and arrays included', () => {
+        const source = '\uFEFF{"a": {"b": "س"}, "c": [1, "ص"], "d": {}}';
+        const values = jsonValues(source);
+        const slice = (path: string): string | undefined => {
+            const range = values.get(path);
+            return range && source.slice(range.start, range.end);
+        };
+        expect([...values.keys()]).toEqual(['a.b', 'a', 'c[0]', 'c[1]', 'c', 'd', '']);
+        expect(slice('')).toBe(source.slice(1));
+        expect(slice('a')).toBe('{"b": "س"}');
+        expect(slice('a.b')).toBe('"س"');
+        expect(slice('c[0]')).toBe('1');
+        expect(slice('d')).toBe('{}');
     });
 });
 

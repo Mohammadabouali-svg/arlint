@@ -66,6 +66,28 @@ export interface RuleContext {
     readonly sourceKeys: ReadonlySet<string>;
 }
 
+/** What a file rule sees: the keys of a whole file and of its source-language file. */
+export interface FileContext {
+    /** Every key path with a string in the file being linted. */
+    readonly keys: ReadonlySet<string>;
+    /** Every key path with a string in the source-language file. */
+    readonly sourceKeys: ReadonlySet<string>;
+    /**
+     * Where the value of each key path starts and ends in the file, objects and arrays
+     * included, such as `settings` for `{"settings": {}}`. `''` is the top-level value.
+     */
+    readonly values: ReadonlyMap<string, TextRange>;
+}
+
+/** What a file rule reports. Offsets are in the whole file. */
+export interface FileReport {
+    readonly start: number;
+    readonly end: number;
+    readonly message: string;
+    /** The key path the report is about, such as a missing key. */
+    readonly path?: string;
+}
+
 export interface Rule {
     /** Stable id, such as `punct/latin-in-arabic`. */
     readonly id: string;
@@ -79,6 +101,11 @@ export interface Rule {
      */
     readonly scope?: 'arabic' | 'translation';
     check(context: RuleContext): readonly RuleReport[];
+    /**
+     * Checks a whole file at once, such as which keys it lacks. Runs once per file, after
+     * `check`, and only for files with a source-language file. File reports have no fixes.
+     */
+    checkFile?(context: FileContext): readonly FileReport[];
 }
 
 /** A rule report placed in the whole source, with 1-based line and column. */

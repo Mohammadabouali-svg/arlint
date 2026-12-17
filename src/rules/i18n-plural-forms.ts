@@ -12,6 +12,14 @@ const SELECTOR = /^\s*(=\d+|[\p{L}_]+)\s*\{/u;
 const CLOSE = /^\s*\}/u;
 const SUFFIX = /^(.*)_(zero|one|two|few|many|other)$/;
 
+/**
+ * The base of an i18next plural key, such as `items` for `items_one` or `items_few`, or the
+ * key itself when it has no plural suffix. Keys that share a base are one plural.
+ */
+export function pluralBase(key: string): string {
+    return SUFFIX.exec(key)?.[1] ?? key;
+}
+
 interface Plural {
     readonly start: number;
     readonly end: number;
