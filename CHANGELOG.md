@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.4](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.3...v0.6.4) (2026-12-17)
+
+### Bug Fixes
+
+* stop chars/lookalikes from rewriting Kurdish and Persian words ([13d142a](https://github.com/Mohammadabouali-svg/arlint/commit/13d142a512bd4d0fe25598eb282aa48a97a82384)), closes [#5](https://github.com/Mohammadabouali-svg/arlint/issues/5)
+
 ## [0.6.3](https://github.com/Mohammadabouali-svg/arlint/compare/v0.6.2...v0.6.3) (2026-12-17)
 
 ### Bug Fixes
