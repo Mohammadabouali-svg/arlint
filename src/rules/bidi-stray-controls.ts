@@ -79,12 +79,12 @@ export const strayControls: Rule = {
     description: 'Remove broken or redundant bidi controls and zero-width characters.',
     severity: 'error',
     fixable: true,
-    check({ text }) {
+    check({ text, syntax }) {
         const reports: RuleReport[] = [];
         const open: { index: number; control: Control }[] = [];
         let mask: boolean[] | undefined;
         const isProtected = (index: number): boolean =>
-            (mask ??= protectedMask(text))[index] === true;
+            (mask ??= protectedMask(text, syntax))[index] === true;
 
         const unclosed = (index: number, control: Control): void => {
             reports.push({

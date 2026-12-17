@@ -21,6 +21,12 @@ export interface DecodedText {
     readonly encode: (text: string) => string;
 }
 
+/** A range of a segment's text, from `start` up to but not including `end`. */
+export interface TextRange {
+    readonly start: number;
+    readonly end: number;
+}
+
 /** A part of the source that rules look at, such as one JSON string value or one Markdown line. */
 export interface Segment {
     readonly start: number;
@@ -29,6 +35,11 @@ export interface Segment {
     readonly path?: string;
     /** Set when the source escapes the text; otherwise rules see `source.slice(start, end)`. */
     readonly decoded?: DecodedText;
+    /**
+     * Ranges of the segment text that are syntax of the file format, such as Markdown list
+     * markers, reference labels or table pipes. Rules leave them alone, as they do code.
+     */
+    readonly syntax?: readonly TextRange[];
 }
 
 /** What a rule reports. Offsets are relative to the segment text the rule was given. */
@@ -45,6 +56,8 @@ export interface RuleContext {
     readonly text: string;
     /** The segment's key path, such as `home.title`. */
     readonly path?: string;
+    /** Format syntax in `text` that rules must not change; pass it to `protectedMask`. */
+    readonly syntax?: readonly TextRange[];
     /** The source-language text for the same key path, such as its English text. */
     readonly source?: string;
     /** Every key path in the file being linted. */

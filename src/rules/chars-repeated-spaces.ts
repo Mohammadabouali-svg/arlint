@@ -15,7 +15,7 @@ export const repeatedSpaces: Rule = {
     description: 'Use a single space between words.',
     severity: 'warning',
     fixable: true,
-    check({ text }) {
+    check({ text, syntax }) {
         const reports: RuleReport[] = [];
         let mask: boolean[] | undefined;
 
@@ -32,7 +32,7 @@ export const repeatedSpaces: Rule = {
             ) {
                 continue;
             }
-            mask ??= protectedMask(text);
+            mask ??= protectedMask(text, syntax);
             if (mask[start]) continue;
             reports.push({
                 start,

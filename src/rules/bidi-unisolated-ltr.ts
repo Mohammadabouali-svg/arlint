@@ -52,8 +52,8 @@ export const unisolatedLtr: Rule = {
     description: 'Isolate left-to-right text that right-to-left display would reorder.',
     severity: 'warning',
     fixable: false,
-    check({ text }) {
-        const mask = protectedMask(text);
+    check({ text, syntax }) {
+        const mask = protectedMask(text, syntax);
         const isolated = isolatedMask(text);
         const reports: RuleReport[] = [];
 

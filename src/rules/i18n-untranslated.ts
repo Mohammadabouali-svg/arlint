@@ -21,8 +21,8 @@ export const untranslated: Rule = {
     severity: 'warning',
     fixable: false,
     scope: 'translation',
-    check({ text, source }) {
-        const mask = protectedMask(text);
+    check({ text, source, syntax }) {
+        const mask = protectedMask(text, syntax);
         for (const placeholder of findPlaceholders(text)) {
             mask.fill(true, placeholder.start, placeholder.end);
         }

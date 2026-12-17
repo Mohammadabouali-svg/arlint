@@ -1,5 +1,5 @@
 import { protectedMask } from '../core/protected.ts';
-import type { Rule, RuleReport } from '../core/types.ts';
+import type { Rule, RuleReport, TextRange } from '../core/types.ts';
 
 type DigitSystem = 'western' | 'arabic-indic' | 'persian';
 
@@ -37,8 +37,8 @@ export const mixedDigits: Rule = {
     description: 'Use one digit system per string: Western 0-9 or Arabic-Indic ٠-٩.',
     severity: 'warning',
     fixable: true,
-    check({ text }) {
-        const runs = digitRuns(text);
+    check({ text, syntax }) {
+        const runs = digitRuns(text, syntax);
         const counts = new Map<DigitSystem, number>();
         for (const system of runs.flatMap((run) => run.digits)) {
             counts.set(system, (counts.get(system) ?? 0) + 1);
@@ -83,8 +83,8 @@ function convert(digits: string, systems: readonly DigitSystem[], to: DigitSyste
 }
 
 // Maximal runs of digits that count: not protected and not part of a word with Latin letters.
-function digitRuns(text: string): DigitRun[] {
-    const mask = protectedMask(text);
+function digitRuns(text: string, syntax: readonly TextRange[] = []): DigitRun[] {
+    const mask = protectedMask(text, syntax);
     const latinWord = Array.from<boolean>({ length: text.length }).fill(false);
     for (let start = 0; start < text.length;) {
         let end = start;

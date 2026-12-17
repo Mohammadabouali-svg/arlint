@@ -36,5 +36,6 @@ export type {
     RuleReport,
     Segment,
     Severity,
+    TextRange,
     TextEdit,
 } from './core/types.ts';

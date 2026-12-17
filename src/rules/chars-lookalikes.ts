@@ -41,7 +41,7 @@ export const lookalikeLetters: Rule = {
     description: 'Use Arabic letters instead of look-alike Persian and Urdu letters.',
     severity: 'error',
     fixable: true,
-    check({ text }) {
+    check({ text, syntax }) {
         const reports: RuleReport[] = [];
         if (NOT_ARABIC.test(text)) return reports;
         let mask: boolean[] | undefined;
@@ -50,7 +50,7 @@ export const lookalikeLetters: Rule = {
             const ch = text.charAt(i);
             const lookalike = LOOKALIKES.get(ch);
             if (!lookalike) continue;
-            mask ??= protectedMask(text);
+            mask ??= protectedMask(text, syntax);
             if (mask[i]) continue;
 
             const label = `${lookalike.name} "${ch}" (${hex(ch)})`;

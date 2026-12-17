@@ -57,13 +57,13 @@ export const presentationForms: Rule = {
     description: 'Use regular Arabic letters instead of presentation forms left by reshaping.',
     severity: 'error',
     fixable: true,
-    check({ text }) {
+    check({ text, syntax }) {
         const reports: RuleReport[] = [];
         let mask: boolean[] | undefined;
 
         for (let i = 0; i < text.length; i++) {
             if (!isPresentationForm(text.charCodeAt(i))) continue;
-            mask ??= protectedMask(text);
+            mask ??= protectedMask(text, syntax);
             if (mask[i]) continue;
 
             let end = i + 1;

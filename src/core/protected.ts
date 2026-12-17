@@ -1,3 +1,5 @@
+import type { TextRange } from './types.ts';
+
 // Spans of a string that rules must not rewrite: they are code or syntax, not prose.
 const PATTERNS: readonly RegExp[] = [
     // Inline code spans.
@@ -25,14 +27,16 @@ const URL_TRAILING_PUNCTUATION = /[.,;:!?)\]'"،؛؟]+$/;
  * addresses, HTML tags, entities and comments, Markdown link destinations, and placeholders
  * (`{name}`, `{{name}}`, `%s`). Inside single braces, only the ICU argument syntax is marked;
  * the message text of a nested ICU branch, such as `{count, plural, one {ملف واحد}}`, stays
- * prose.
+ * prose. `syntax` adds ranges a file format marks as its own syntax, such as Markdown list
+ * markers (`RuleContext.syntax`).
  */
-export function protectedMask(text: string): boolean[] {
+export function protectedMask(text: string, syntax: readonly TextRange[] = []): boolean[] {
     const mask = Array.from<boolean>({ length: text.length }).fill(false);
     const mark = (start: number, end: number): void => {
         for (let i = start; i < end; i++) mask[i] = true;
     };
 
+    for (const range of syntax) mark(range.start, range.end);
     for (const pattern of PATTERNS) {
         for (const m of text.matchAll(pattern)) mark(m.index, m.index + m[0].length);
     }

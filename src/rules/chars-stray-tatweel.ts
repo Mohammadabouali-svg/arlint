@@ -35,7 +35,7 @@ export const strayTatweel: Rule = {
     description: 'Remove tatweel (ـ) that is not stretching a joining letter.',
     severity: 'warning',
     fixable: true,
-    check({ text }) {
+    check({ text, syntax }) {
         const reports: RuleReport[] = [];
         let mask: boolean[] | undefined;
 
@@ -46,7 +46,7 @@ export const strayTatweel: Rule = {
             const start = i;
             i = end - 1;
 
-            mask ??= protectedMask(text);
+            mask ??= protectedMask(text, syntax);
             if (mask[start] || MARK.test(text.charAt(end)) || joinsForward(text, start)) continue;
             reports.push({
                 start,

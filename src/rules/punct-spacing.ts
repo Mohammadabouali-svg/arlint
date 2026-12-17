@@ -23,14 +23,14 @@ export const punctuationSpacing: Rule = {
     description: 'No space before punctuation and one space after it in Arabic text.',
     severity: 'warning',
     fixable: true,
-    check({ text }) {
+    check({ text, syntax }) {
         const reports: RuleReport[] = [];
         let mask: boolean[] | undefined;
 
         for (let i = 0; i < text.length; i++) {
             const ch = text.charAt(i);
             if (!ARABIC_MARKS.has(ch) && !LATIN_MARKS.has(ch)) continue;
-            mask ??= protectedMask(text);
+            mask ??= protectedMask(text, syntax);
             if (mask[i]) continue;
             const arabicBefore = ARABIC_MARKS.has(ch) || previousLetterIsArabic(text, mask, i);
             if (!arabicBefore) continue;

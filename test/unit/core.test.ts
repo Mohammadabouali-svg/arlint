@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { applyEdits, createLocator, fixText, hasArabic, lint } from '../../src/index.ts';
+import {
+    applyEdits,
+    createLocator,
+    fixText,
+    hasArabic,
+    lint,
+    protectedMask,
+} from '../../src/index.ts';
 import type { Rule } from '../../src/index.ts';
 
 // A test rule: reports every Latin comma and fixes it to the Arabic comma.
@@ -270,5 +277,22 @@ describe('lint with source texts', () => {
         seen.length = 0;
         expect(lint(source, { rules: [translationRule, commaRule], segments })).toEqual([]);
         expect(seen).toEqual([]);
+    });
+});
+
+describe('segment syntax', () => {
+    it('passes syntax ranges to rules, and protectedMask marks them', () => {
+        const seen: unknown[] = [];
+        const spy: Rule = {
+            ...commaRule,
+            check: (context) => {
+                seen.push(context.syntax);
+                return [];
+            },
+        };
+        const syntax = [{ start: 0, end: 2 }];
+        lint('1. نص', { rules: [spy], segments: [{ start: 0, end: 5, syntax }] });
+        expect(seen).toEqual([syntax]);
+        expect(protectedMask('1. نص', syntax)).toEqual([true, true, false, false, false]);
     });
 });

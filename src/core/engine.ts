@@ -48,7 +48,7 @@ export function lint(source: string, options: LintOptions): Finding[] {
     const sourceKeys: ReadonlySet<string> = new Set(options.sources?.keys());
 
     for (const segment of segments) {
-        const { decoded, path } = segment;
+        const { decoded, path, syntax } = segment;
         const text = decoded ? decoded.text : source.slice(segment.start, segment.end);
         const arabic = hasArabic(text);
         const sourceText = path === undefined ? undefined : options.sources?.get(path);
@@ -58,6 +58,7 @@ export function lint(source: string, options: LintOptions): Finding[] {
             keys,
             sourceKeys,
             ...(path === undefined ? {} : { path }),
+            ...(syntax === undefined ? {} : { syntax }),
             ...(sourceText === undefined ? {} : { source: sourceText }),
         };
         const toSource = (index: number): number =>

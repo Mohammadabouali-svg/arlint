@@ -25,14 +25,14 @@ export const latinPunctuationInArabic: Rule = {
     description: 'Use Arabic punctuation (، ؛ ؟) instead of Latin , ; ? in Arabic text.',
     severity: 'error',
     fixable: true,
-    check({ text }) {
+    check({ text, syntax }) {
         const reports: RuleReport[] = [];
         let mask: boolean[] | undefined;
 
         for (let i = 0; i < text.length; i++) {
             const replacement = REPLACEMENTS[text.charAt(i)];
             if (!replacement) continue;
-            mask ??= protectedMask(text);
+            mask ??= protectedMask(text, syntax);
             if (mask[i]) continue;
             if (isDigit(text.charAt(i - 1)) && isDigit(text.charAt(i + 1))) continue;
 
