@@ -4,7 +4,7 @@ Instructions for coding agents (and people) working on arlint. `CLAUDE.md` impor
 
 ## What arlint is
 
-A zero-dependency npm package, `@mohammad-abou-ali/arlint`, with two faces: a CLI (`arlint`) and a typed library. It lints Arabic text in locale files (JSON, YAML) and Markdown: Latin punctuation in Arabic sentences, mixed digit systems, unisolated left-to-right runs, stray bidi controls, look-alike Persian letters, corrupted presentation forms, missing Arabic plural forms and placeholders that drifted from the source language. Safe problems come with autofixes.
+A zero-dependency npm package, `@mohammad-abou-ali/arlint`, with two faces: a CLI (`arlint`) and a typed library. It lints Arabic text in JSON locale files and Markdown: Latin punctuation in Arabic sentences, mixed digit systems, unisolated left-to-right runs, stray bidi controls, look-alike Persian letters, corrupted presentation forms, missing Arabic plural forms and placeholders that drifted from the source language. Safe problems come with autofixes.
 
 ## Commands
 
@@ -21,16 +21,16 @@ Run `pnpm check` before pushing.
 
 ## Layout
 
-| Path           | Holds                                                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `src/core/`    | The rule engine and text helpers; returns plain data and never prints                                                           |
-| `src/rules/`   | One file per rule, registered in `src/rules/index.ts`                                                                           |
-| `src/formats/` | File format parsers (JSON, Markdown) that turn a file into segments with offsets                                                |
-| `src/cli/`     | `run(argv, io)`, file discovery, source-locale files, `arlint.config.json`, reporters and exit codes                            |
-| `src/index.ts` | The public library API                                                                                                          |
-| `test/`        | Vitest: `unit/` (rules and pure functions), `integration/` (the CLI), `repo/` (issue forms, skill)                              |
-| `skills/`      | `arlint/` (the agent skill, not in the npm package) and `evals/arlint/` (its evals and fixtures)                                |
-| `.github/`     | `workflows/` (`ci.yml`: quality, Linux and Windows on Node 22/24/26; `release.yml`), `dependabot.yml`, issue forms, PR template |
+| Path           | Holds                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/core/`    | The rule engine and text helpers; returns plain data and never prints                                                                |
+| `src/rules/`   | One file per rule, registered in `src/rules/index.ts`                                                                                |
+| `src/formats/` | File format parsers (JSON, Markdown) that turn a file into segments with offsets, and mark Markdown syntax that rules must not touch |
+| `src/cli/`     | `run(argv, io)`, file discovery, source-locale files, `arlint.config.json`, reporters and exit codes                                 |
+| `src/index.ts` | The public library API                                                                                                               |
+| `test/`        | Vitest: `unit/` (rules and pure functions), `integration/` (the CLI), `repo/` (issue forms, skill)                                   |
+| `skills/`      | `arlint/` (the agent skill, not in the npm package) and `evals/arlint/` (its evals and fixtures)                                     |
+| `.github/`     | `workflows/` (`ci.yml`: quality, Linux and Windows on Node 22/24/26; `release.yml`), `dependabot.yml`, issue forms, PR template      |
 
 ## Product rules
 
