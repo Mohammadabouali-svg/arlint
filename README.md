@@ -29,6 +29,20 @@ After:   مرحبا، كيف حالك؟
 
 > **Status:** early development (0.x). Rules and options may still change between minor versions.
 
+## Contents
+
+- [Quick start](https://github.com/Mohammadabouali-svg/arlint#quick-start)
+- [Usage](https://github.com/Mohammadabouali-svg/arlint#usage)
+- [Use in CI](https://github.com/Mohammadabouali-svg/arlint#use-in-ci)
+- [Configuration](https://github.com/Mohammadabouali-svg/arlint#configuration)
+  - [Suppressing problems](https://github.com/Mohammadabouali-svg/arlint#suppressing-problems)
+- [Translations](https://github.com/Mohammadabouali-svg/arlint#translations)
+- [Rules](https://github.com/Mohammadabouali-svg/arlint#rules)
+- [Library API](https://github.com/Mohammadabouali-svg/arlint#library-api)
+- [Agent skill](https://github.com/Mohammadabouali-svg/arlint#agent-skill)
+- [Contributing](https://github.com/Mohammadabouali-svg/arlint#contributing)
+- [License](https://github.com/Mohammadabouali-svg/arlint#license)
+
 ## Quick start
 
 arlint needs [Node.js](https://nodejs.org) 22.12 or later. Run it in your project without installing anything:
