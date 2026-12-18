@@ -119,7 +119,7 @@ Rules starting with `i18n/` compare each Arabic JSON file with its source-langua
 | `ar.json`, `ar-SA.json`  | `en.json`                |
 | `messages.ar.json`       | `messages.en.json`       |
 
-Strings are matched by key path, and only keys with string values count. Without a source file, the `i18n/` rules are skipped. `i18n/missing-keys` treats an empty string (`""`) as translated, since some setups use it on purpose to fall back to the source text. A source file that isn't valid JSON is reported once as an error; its Arabic file is still checked and fixed, without the `i18n/` rules. Placeholders are i18next interpolation and nesting (`{{name}}`, `$t(key)`), ICU arguments (`{count}`, `{count, plural, ...}`) and printf (`%s`, `%1$d`, `%(name)s`).
+Strings are matched by key path, and only keys with string values count. Without a source file, the `i18n/` rules are skipped. `i18n/missing-keys` treats an empty string (`""`) as translated, since some setups use it on purpose to fall back to the source text. A source file that isn't valid JSON is reported once as an error; its Arabic file is still checked and fixed, without the `i18n/` rules. Placeholders are i18next interpolation and nesting (`{{name}}`, `$t(key)`), ICU arguments (`{count}`, `{count, plural, ...}`) and printf (`%s`, `%1$d`, `%(name)s`). Arabic writes the zero, one and two forms without a number (`لا عناصر`, `عنصر واحد`, `عنصران`), so `i18n/placeholders` lets the `_zero`, `_one` and `_two` plural keys leave out the count (`{{count}}` or `{count}`) and still checks every other placeholder; ICU branches such as `one {ملف واحد}` or `=2 {ملفان}` may leave out the number already, since the plural argument is the count.
 
 ## Rules
 

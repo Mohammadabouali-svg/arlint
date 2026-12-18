@@ -66,7 +66,7 @@ describe('source files', () => {
     it('reports missing and extra keys against the source file (issue #8)', async () => {
         const dir = files({
             'locales/en/common.json':
-                '{"title": "Welcome", "save": "Save", "items_one": "One item", "items_other": "{{count}} items", "settings": {"theme": "Theme"}}',
+                '{"title": "Welcome", "save": "Save", "items_one": "{{count}} item", "items_other": "{{count}} items", "settings": {"theme": "Theme"}}',
             'locales/ar/common.json':
                 '{"title": "مرحبا", "old_key": "قديم", "items_zero": "لا عناصر", "items_one": "عنصر واحد", "items_two": "عنصران", "items_few": "{{count}} عناصر", "items_many": "{{count}} عنصرا", "items_other": "{{count}} عنصر", "settings": {}}',
             'locales/ar/other.json': '{"a": "نص"}',

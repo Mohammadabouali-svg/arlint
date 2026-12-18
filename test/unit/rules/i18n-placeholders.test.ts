@@ -10,6 +10,13 @@ const check = (text: string, source: string) =>
         sources: new Map([['k', source]]),
     });
 const messages = (text: string, source: string) => check(text, source).map((f) => f.message);
+/** The messages for `text` as the segment of key `key`, with `source` as its source text. */
+const atKey = (key: string, text: string, source: string) =>
+    lint(text, {
+        rules,
+        segments: [{ start: 0, end: text.length, path: key }],
+        sources: new Map([[key, source]]),
+    }).map((f) => f.message);
 
 describe('findPlaceholders', () => {
     it('finds i18next, nesting, printf and ICU placeholders', () => {
@@ -97,6 +104,49 @@ describe('i18n/placeholders', () => {
         expect(check('%s من %s %s', '%s of %s').map((f) => [f.start, f.message])).toEqual([
             [9, 'The placeholder "%s" appears more often than in the source text.'],
         ]);
+    });
+
+    it('lets the Arabic zero, one and two plural keys drop the count', () => {
+        expect(atKey('items_one', 'عنصر واحد', '{{count}} item')).toEqual([]);
+        expect(atKey('items_two', 'عنصران', '{{count}} items')).toEqual([]);
+        expect(atKey('items_zero', 'لا عناصر', '{{count}} items')).toEqual([]);
+        expect(atKey('cart.items_one', 'عنصر واحد', '{count} item')).toEqual([]);
+        expect(atKey('items_one', 'عنصر واحد في {{place}}', '{{count}} item in {{place}}')).toEqual(
+            []
+        );
+    });
+
+    it('still requires the count in other plural forms, and other placeholders in every form', () => {
+        expect(atKey('items_few', 'عناصر', '{{count}} items')).toEqual([
+            'The placeholder "{{count}}" from the source text is missing.',
+        ]);
+        expect(atKey('items_other', 'عنصر', '{{count}} items')).toEqual([
+            'The placeholder "{{count}}" from the source text is missing.',
+        ]);
+        expect(atKey('items', 'عنصر', '{{count}} item')).toEqual([
+            'The placeholder "{{count}}" from the source text is missing.',
+        ]);
+        expect(atKey('items_one', 'عنصر واحد', '{{count}} item in {{place}}')).toEqual([
+            'The placeholder "{{place}}" from the source text is missing.',
+        ]);
+        expect(atKey('items_one', 'عنصر {{n}}', '{{count}} item')).toEqual([
+            'The placeholder "{{n}}" isn\'t in the source text.',
+        ]);
+    });
+
+    it('lets the Arabic zero, one and two ICU branches drop the number', () => {
+        expect(
+            check(
+                '{count, plural, =0 {لا ملفات} =1 {ملف واحد} =2 {ملفان} few {{count} ملفات} many {{count} ملفًا} other {{count} ملف}}',
+                '{count, plural, one {{count} file} other {{count} files}}'
+            )
+        ).toEqual([]);
+        expect(
+            check(
+                '{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}',
+                '{count, plural, one {# file in {folder}} other {# files in {folder}}}'
+            ).map((f) => f.message)
+        ).toEqual(['The placeholder "{folder}" from the source text is missing.']);
     });
 
     it('does nothing without a source text', () => {

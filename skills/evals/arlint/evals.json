@@ -55,6 +55,7 @@
                 "Ran arlint (installed, or through npx with @mohammad-abou-ali/arlint) instead of reviewing the text by eye",
                 "Reports that {{name}} is missing from greeting and that {{الاسم}} must not replace it",
                 "Reports that the files plural needs the zero, two, few and many forms",
+                "Does not ask to add {{count}} to items_zero, items_one or items_two, which Arabic writes without a number",
                 "Reports that save is untranslated",
                 "Reports that the logout key is missing from the Arabic file",
                 "Mentions the Latin comma in greeting and that arlint can fix it",
