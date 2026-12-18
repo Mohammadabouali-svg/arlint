@@ -69,8 +69,8 @@ npx arlint                          # Arabic locale files and Markdown in this f
 npx arlint locales/ar docs          # specific folders
 npx arlint "src/**/*.json" ar.json  # globs and files are always checked
 npx arlint --fix                    # apply the safe fixes and write the files
-npx arlint --format json           # machine-readable report on stdout
-npx arlint --format sarif          # SARIF 2.1.0 for GitHub code scanning
+npx arlint --format json            # machine-readable report on stdout
+npx arlint --format sarif           # SARIF 2.1.0 for GitHub code scanning
 ```
 
 arlint reads JSON (`.json`) and Markdown (`.md`, `.markdown`). In folders it looks for Arabic content only: locale files such as `ar.json`, `ar-SA.json` or `messages.ar.json`, everything inside locale folders such as `locales/ar/`, and Arabic variants such as `README.ar.md`. A locale name is `ar` with an optional `Arab` script and a real region (`ar-SA`, `ar_EG`, `ar-Arab-EG`, `ar-001`), so folders such as `ar-vr/` or `ar-app/` don't count. `node_modules` and hidden folders are skipped. Files and globs you name are always checked; quote globs so the shell doesn't expand them.
@@ -84,6 +84,14 @@ locales/ar/common.json
 ✖ 1 problem (1 error, 0 warnings)
   1 problem can be fixed with --fix.
 ```
+
+| Option                | What it does                                              |
+| --------------------- | --------------------------------------------------------- |
+| `--fix`               | Apply the safe fixes and write the files                  |
+| `-f, --format <name>` | Report format: `pretty` (default), `json` or `sarif`      |
+| `-c, --config <path>` | Config file (default: `arlint.config.json`, if it exists) |
+| `-h, --help`          | Show the help, with the rule list and a config example    |
+| `-v, --version`       | Print the version                                         |
 
 | Exit code | Meaning                                                            |
 | --------- | ------------------------------------------------------------------ |
