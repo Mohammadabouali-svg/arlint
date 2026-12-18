@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.8.2...v1.0.0) (2026-12-18)
+
+### ⚠ BREAKING CHANGES
+
+* arlint is now stable. Rule ids, CLI options, exit codes,
+  the JSON and SARIF report fields and the library API change only in a new
+  major version. Nothing changes in behaviour from 0.8.2.
+
+### Documentation
+
+* declare arlint stable for 1.0.0 ([99d7e9b](https://github.com/Mohammadabouali-svg/arlint/commit/99d7e9be7788d679f96d81a5456bb1537bcf571e))
+
 ## [0.8.2](https://github.com/Mohammadabouali-svg/arlint/compare/v0.8.1...v0.8.2) (2026-12-18)
 
 ## [0.8.1](https://github.com/Mohammadabouali-svg/arlint/compare/v0.8.0...v0.8.1) (2026-12-18)
