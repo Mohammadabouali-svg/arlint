@@ -68,16 +68,7 @@ locales/ar/common.json
   2:18  error    Use the Arabic comma "،" instead of ",". (title)  punct/latin-in-arabic
 
 ✖ 1 problem (1 error, 0 warnings)
-```
-
-To show problems in pull requests with GitHub code scanning, upload the SARIF report:
-
-```yaml
-- run: npx arlint --format sarif > arlint.sarif
-  continue-on-error: true
-- uses: github/codeql-action/upload-sarif@v3
-  with:
-    sarif_file: arlint.sarif
+  1 problem can be fixed with --fix.
 ```
 
 | Exit code | Meaning                                                            |
@@ -85,6 +76,35 @@ To show problems in pull requests with GitHub code scanning, upload the SARIF re
 | 0         | No errors (warnings are allowed)                                   |
 | 1         | At least one error, or a file that couldn't be parsed              |
 | 2         | arlint failed: bad arguments, a missing file, a glob with no match |
+
+## Use in CI
+
+arlint exits with code 1 when it finds an error, so running it is enough to fail the build. Warnings are reported but don't fail it. A minimal GitHub Actions workflow:
+
+```yaml
+name: arlint
+on: [push, pull_request]
+
+jobs:
+  arlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npx @mohammad-abou-ali/arlint
+```
+
+To show problems in pull requests with GitHub code scanning instead, upload the SARIF report. The job needs the `security-events: write` permission:
+
+```yaml
+- run: npx @mohammad-abou-ali/arlint --format sarif > arlint.sarif
+  continue-on-error: true
+- uses: github/codeql-action/upload-sarif@v4
+  with:
+    sarif_file: arlint.sarif
+```
 
 ## Configuration
 
