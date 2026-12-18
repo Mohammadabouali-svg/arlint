@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.1](https://github.com/Mohammadabouali-svg/arlint/compare/v0.8.0...v0.8.1) (2026-12-18)
+
+### Bug Fixes
+
+* let Arabic zero, one and two plural keys drop the count placeholder ([1416dab](https://github.com/Mohammadabouali-svg/arlint/commit/1416dabc62de899e6aa9034cd1915098598ee704))
+
 ## [0.8.0](https://github.com/Mohammadabouali-svg/arlint/compare/v0.7.0...v0.8.0) (2026-12-17)
 
 ### Features
