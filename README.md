@@ -207,6 +207,36 @@ What each rule leaves alone, and when it reports without a fix:
 - **`punct/latin-in-arabic`** leaves punctuation between two Latin words alone.
 - **`punct/spacing`** leaves indentation, ellipses (`...`), decimals (`.5`), emoticons (`:)`) and abbreviations (`أ.د`) alone.
 
+## Library API
+
+The package is also a typed library, for tools that lint Arabic text themselves. It doesn't read files or `arlint.config.json`; it lints the strings you pass in. Like the CLI it is 0.x, and the API may change between minor versions.
+
+```js
+import { allRules, fixText, jsonSegments, lint } from '@mohammad-abou-ali/arlint';
+
+const source = '{ "greeting": "مرحبا , كيف حالك?" }';
+
+for (const f of lint(source, { rules: allRules, segments: jsonSegments(source) })) {
+  console.log(`${f.line}:${f.column} ${f.ruleId} ${f.message} (${f.path})`);
+}
+// 1:21 punct/spacing Remove the space before ",". (greeting)
+// 1:22 punct/latin-in-arabic Use the Arabic comma "،" instead of ",". (greeting)
+// 1:32 punct/latin-in-arabic Use the Arabic question mark "؟" instead of "?". (greeting)
+
+const { output } = fixText(source, { rules: allRules, segments: jsonSegments });
+console.log(output); // the greeting is now "مرحبا، كيف حالك؟"
+```
+
+| Export                                                   | What it does                                                                                                                                                          |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint(source, options)`                                  | Returns the findings, sorted by position: rule id, severity, message, line and column, the key path and the fix, if there is one                                      |
+| `fixText(source, options)`                               | Applies the safe fixes until none are left and returns the `output` with the `findings` that remain                                                                   |
+| `jsonSegments`, `markdownSegments`                       | Split a JSON or Markdown file into the parts rules check. Without `segments`, the whole source is one segment. `fixText` takes the function, since fixes move offsets |
+| `allRules`, `getRule(id)`, and each rule by name         | The rules to run, passed as `options.rules`                                                                                                                           |
+| `jsonValues`, `applyEdits`, `hasArabic` and more helpers | See [`src/index.ts`](https://github.com/Mohammadabouali-svg/arlint/blob/main/src/index.ts) and the type declarations                                                  |
+
+The `i18n/` rules also need `options.sources`, a `Map` from key path to source-language text (pass `options.values` from `jsonValues` too, so `i18n/missing-keys` and `i18n/extra-keys` point at the right place). `options.filter` can drop or change findings before they are returned; `fixText` never applies the fixes of dropped findings.
+
 ## Agent skill
 
 [`skills/arlint`](https://github.com/Mohammadabouali-svg/arlint/blob/main/skills/arlint/SKILL.md) is an [Agent Skill](https://agentskills.io) that teaches coding agents (Claude Code, Codex, Gemini CLI, OpenCode, GitHub Copilot) to run arlint, apply only the safe fixes and propose the rest instead of rewriting Arabic text silently. Install it with:
