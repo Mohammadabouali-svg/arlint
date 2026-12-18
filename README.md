@@ -1,4 +1,22 @@
+<p align="center">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="
+        https://raw.githubusercontent.com/Mohammadabouali-svg/arlint/main/.github/assets/banner/png/arlint-header-dark.png
+      "
+    />
+    <img
+      alt="arlint: a linter for Arabic text in locale files and Markdown"
+      src="https://raw.githubusercontent.com/Mohammadabouali-svg/arlint/main/.github/assets/banner/png/arlint-header-light.png"
+      width="100%"
+    />
+  </picture>
+</p>
+
 # arlint
+
+[![npm version](https://img.shields.io/npm/v/@mohammad-abou-ali/arlint)](https://www.npmjs.com/package/@mohammad-abou-ali/arlint) [![CI](https://img.shields.io/github/actions/workflow/status/Mohammadabouali-svg/arlint/release.yml?branch=main&label=CI)](https://github.com/Mohammadabouali-svg/arlint/actions/workflows/release.yml) [![license](https://img.shields.io/npm/l/@mohammad-abou-ali/arlint)](https://github.com/Mohammadabouali-svg/arlint/blob/main/LICENSE) [![node](https://img.shields.io/node/v/@mohammad-abou-ali/arlint)](https://github.com/Mohammadabouali-svg/arlint/blob/main/package.json)
 
 A linter for Arabic text in locale files and Markdown.
 
