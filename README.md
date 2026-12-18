@@ -20,19 +20,35 @@
 
 A linter for Arabic text in locale files and Markdown.
 
-arlint catches the small, repeated mistakes in Arabic UI text and docs, whether a person, a translation tool or an AI agent wrote them: Latin punctuation in Arabic sentences, mixed digit systems, stray bidi controls, unisolated left-to-right runs, look-alike Persian letters, missing Arabic plural forms and placeholders that drifted from the source language.
+arlint is for apps and docs translated into Arabic, whether a person, a translation tool or an AI agent did the translating. It catches the small, repeated mistakes in Arabic UI text and docs: Latin punctuation in Arabic sentences, mixed digit systems, stray bidi controls, unisolated left-to-right runs, look-alike Persian letters, corrupted presentation forms, missing Arabic plural forms and placeholders that drifted from the source language. The safe ones `--fix` repairs for you:
+
+```text
+Before:  مرحبا , كيف حالك?
+After:   مرحبا، كيف حالك؟
+```
 
 > **Status:** early development (0.x). Rules and options may still change between minor versions.
 
-## Usage
+## Quick start
 
-The package is published as `@mohammad-abou-ali/arlint` and installs an `arlint` command:
+arlint needs [Node.js](https://nodejs.org) 22.12 or later. Run it in your project without installing anything:
+
+```sh
+npx @mohammad-abou-ali/arlint        # check the Arabic locale files and Markdown in this folder
+npx @mohammad-abou-ali/arlint --fix  # apply the safe fixes
+```
+
+Or add it to your dev dependencies, which installs an `arlint` command:
 
 ```sh
 npm install --save-dev @mohammad-abou-ali/arlint
 ```
 
-Without installing, run it with `npx @mohammad-abou-ali/arlint`.
+The package is [`@mohammad-abou-ali/arlint` on npm](https://www.npmjs.com/package/@mohammad-abou-ali/arlint).
+
+## Usage
+
+Once installed:
 
 ```sh
 npx arlint                          # Arabic locale files and Markdown in this folder
