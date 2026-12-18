@@ -81,6 +81,8 @@ test/
 skills/
   arlint/        the agent skill (SKILL.md and its reference); not part of the npm package
   evals/arlint/  eval prompts and fixtures, kept out of the installed skill
+.github/
+  assets/      brand assets: logo, banners, favicons; see BRAND.md
 ```
 
 [AGENTS.md](AGENTS.md) is the reference for the layout, the commands and the gotchas.

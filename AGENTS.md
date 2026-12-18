@@ -21,16 +21,17 @@ Run `pnpm check` before pushing.
 
 ## Layout
 
-| Path           | Holds                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/core/`    | The rule engine and text helpers; returns plain data and never prints                                                                |
-| `src/rules/`   | One file per rule, registered in `src/rules/index.ts`                                                                                |
-| `src/formats/` | File format parsers (JSON, Markdown) that turn a file into segments with offsets, and mark Markdown syntax that rules must not touch |
-| `src/cli/`     | `run(argv, io)`, file discovery, source-locale files, `arlint.config.json`, suppressions, reporters and exit codes                   |
-| `src/index.ts` | The public library API                                                                                                               |
-| `test/`        | Vitest: `unit/` (rules and pure functions), `integration/` (the CLI), `repo/` (issue forms, skill)                                   |
-| `skills/`      | `arlint/` (the agent skill, not in the npm package) and `evals/arlint/` (its evals and fixtures)                                     |
-| `.github/`     | `workflows/` (`ci.yml`: quality, Linux and Windows on Node 22/24/26; `release.yml`), `dependabot.yml`, issue forms, PR template      |
+| Path              | Holds                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/core/`       | The rule engine and text helpers; returns plain data and never prints                                                                |
+| `src/rules/`      | One file per rule, registered in `src/rules/index.ts`                                                                                |
+| `src/formats/`    | File format parsers (JSON, Markdown) that turn a file into segments with offsets, and mark Markdown syntax that rules must not touch |
+| `src/cli/`        | `run(argv, io)`, file discovery, source-locale files, `arlint.config.json`, suppressions, reporters and exit codes                   |
+| `src/index.ts`    | The public library API                                                                                                               |
+| `test/`           | Vitest: `unit/` (rules and pure functions), `integration/` (the CLI), `repo/` (issue forms, skill)                                   |
+| `skills/`         | `arlint/` (the agent skill, not in the npm package) and `evals/arlint/` (its evals and fixtures)                                     |
+| `.github/`        | `workflows/` (`ci.yml`: quality, Linux and Windows on Node 22/24/26; `release.yml`), `dependabot.yml`, issue forms, PR template      |
+| `.github/assets/` | Brand assets: logo, banners, favicons; see `BRAND.md`                                                                                |
 
 ## Product rules
 
