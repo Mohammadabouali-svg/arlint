@@ -52,7 +52,7 @@ body:
     attributes:
       label: arlint version
       description: Output of `arlint --version`.
-      placeholder: 0.6.0
+      placeholder: 1.0.0
     validations:
       required: true
 

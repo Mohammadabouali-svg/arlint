@@ -2,12 +2,13 @@
 
 ## Supported versions
 
-arlint follows [semantic versioning](https://semver.org). It is in 0.x, so security fixes go into the latest release only; upgrade to get them.
+arlint follows [semantic versioning](https://semver.org). Security fixes go into the latest release only; upgrade to get them. Within a major version, options, rule ids, exit codes and report fields stay compatible.
 
-| Version            | Supported |
-| ------------------ | --------- |
-| Latest 0.x release | Yes       |
-| Older 0.x releases | No        |
+| Version              | Supported |
+| -------------------- | --------- |
+| Latest 1.x release   | Yes       |
+| Older 1.x releases   | No        |
+| 0.x (pre-1.0) builds | No        |
 
 ## Reporting a vulnerability
 

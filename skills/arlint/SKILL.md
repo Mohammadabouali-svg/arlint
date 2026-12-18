@@ -2,10 +2,10 @@
 name: arlint
 description: Check and fix Arabic text in locale files (JSON) and Markdown with the arlint CLI: Latin punctuation in Arabic sentences, mixed digit systems, look-alike Persian letters, broken presentation forms, stray or missing bidi isolation, and translation problems against the source language (missing or leftover keys, placeholders that drifted, missing Arabic plural forms, untranslated strings). Use when someone asks to review, lint, proofread or fix Arabic translations, ar.json or locales/ar files, RTL display problems, or Arabic docs such as README.ar.md, or wants such checks in CI.
 license: MIT
-compatibility: Requires Node.js 22.12 or later and a shell. Runs @mohammad-abou-ali/arlint 0.6 or later (below 1) from npm, installed or through npx; network access is needed only if npx must download it.
+compatibility: Requires Node.js 22.12 or later and a shell. Runs @mohammad-abou-ali/arlint 0.6 or later (below 2) from npm, installed or through npx; network access is needed only if npx must download it.
 metadata:
   author: Mohammad Abouali
-  version: '1.0.0'
+  version: '1.1.0'
   homepage: https://github.com/Mohammadabouali-svg/arlint
 ---
 
@@ -15,11 +15,11 @@ Answer questions about Arabic text with findings from `arlint`, a zero-dependenc
 
 ## 1. Pick the command once
 
-This skill is written for arlint **0.6 or later, below 1**. The npm package is `@mohammad-abou-ali/arlint`; the command it installs is `arlint`. Run these checks in order and use the first one that prints such a version:
+This skill is written for arlint **0.6 or later, below 2**. The npm package is `@mohammad-abou-ali/arlint`; the command it installs is `arlint`. Run these checks in order and use the first one that prints such a version:
 
 ```bash
 npx --no-install arlint --version                          # installed in the project
-npx --yes "@mohammad-abou-ali/arlint@>=0.6 <1" --version    # no install needed
+npx --yes "@mohammad-abou-ali/arlint@>=0.6 <2" --version    # no install needed
 ```
 
 Keep the quotes around the version range. The examples below write `arlint` for whichever command worked. Inside the arlint source repository you can also use `node dist/cli.js` after `pnpm build`.

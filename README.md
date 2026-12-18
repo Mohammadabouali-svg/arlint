@@ -27,8 +27,6 @@ Before:  مرحبا , كيف حالك?
 After:   مرحبا، كيف حالك؟
 ```
 
-> **Status:** early development (0.x). Rules and options may still change between minor versions.
-
 ## Contents
 
 - [Quick start](https://github.com/Mohammadabouali-svg/arlint#quick-start)
@@ -231,7 +229,7 @@ What each rule leaves alone, and when it reports without a fix:
 
 ## Library API
 
-The package is also a typed library, for tools that lint Arabic text themselves. It doesn't read files or `arlint.config.json`; it lints the strings you pass in. Like the CLI it is 0.x, and the API may change between minor versions.
+The package is also a typed library, for tools that lint Arabic text themselves. It doesn't read files or `arlint.config.json`; it lints the strings you pass in. It follows semantic versioning with the CLI: a breaking change to the exported API comes only in a major version.
 
 ```js
 import { allRules, fixText, jsonSegments, lint } from '@mohammad-abou-ali/arlint';

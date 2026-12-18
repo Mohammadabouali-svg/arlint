@@ -7,7 +7,7 @@
 - **Fix safely:** run `--fix` for what can't change meaning, and propose the rest to the user instead of rewriting it silently.
 - **Set up CI:** a config file, a CI step and SARIF upload for pull requests.
 
-The skill drives the published CLI, version 0.6 or later (`npx "@mohammad-abou-ali/arlint@>=0.6 <1"`), reads its JSON output, and only changes files when the user asks. It is a plain `SKILL.md` with one reference file, so it works in any agent that supports the Agent Skills format.
+The skill drives the published CLI, version 0.6 or later (`npx "@mohammad-abou-ali/arlint@>=0.6 <2"`), reads its JSON output, and only changes files when the user asks. It is a plain `SKILL.md` with one reference file, so it works in any agent that supports the Agent Skills format.
 
 **Requirements:** Node.js 22.12 or later. If arlint isn't installed in the project, the skill runs it through `npx`, which needs network access once.
 

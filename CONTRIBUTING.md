@@ -115,14 +115,15 @@ These rules decide whether a change can be merged. [AGENTS.md](AGENTS.md#product
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org), checked by commitlint. Keep commits small, one change each, with a header of at most 100 characters.
 
-| Type                                               | Use it for                                     | Releases        |
-| -------------------------------------------------- | ---------------------------------------------- | --------------- |
-| `feat`                                             | A new rule, file format, option or library API | A minor version |
-| `fix`, `perf`                                      | A bug fix, or faster linting                   | A patch version |
-| `docs(readme)`                                     | A README change that should reach npm          | A patch version |
-| `docs`, `test`, `refactor`, `build`, `ci`, `chore` | Everything else                                | Nothing         |
+| Type                                               | Use it for                                                          | Releases        |
+| -------------------------------------------------- | ------------------------------------------------------------------- | --------------- |
+| Any type with `!`, or a `BREAKING CHANGE` footer   | A change that breaks the CLI, config, report formats or library API | A major version |
+| `feat`                                             | A new rule, file format, option or library API                      | A minor version |
+| `fix`, `perf`                                      | A bug fix, or faster linting                                        | A patch version |
+| `docs(readme)`                                     | A README change that should reach npm                               | A patch version |
+| `docs`, `test`, `refactor`, `build`, `ci`, `chore` | Everything else                                                     | Nothing         |
 
-npm shows the README from the last published version, which is why a README fix that users should see is a `docs(readme)` commit. In a commit body, don't start a line with a single word followed by a colon: Git reads it as a trailer.
+Since 1.0.0 arlint is stable: removing or renaming an option, a rule id or a library export, changing an exit code, removing or renaming a JSON or SARIF field, or dropping a Node.js version counts as breaking. npm shows the README from the last published version, which is why a README fix that users should see is a `docs(readme)` commit. In a commit body, don't start a line with a single word followed by a colon: Git reads it as a trailer.
 
 ## Pull requests
 
